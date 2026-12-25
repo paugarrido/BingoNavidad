@@ -17,9 +17,12 @@ input,select{font:inherit;border-radius:10px;border:1px solid #46598a;background
 .panel{background:var(--panel);border-radius:14px;padding:14px}
 #red{text-align:center;color:var(--mut);font-size:.85rem;margin-bottom:8px}
 /* Presentador */
-#host{max-width:1200px;margin:0 auto}
-.cols{display:grid;grid-template-columns:390px 1fr;gap:14px}
-@media(max-width:820px){.cols{grid-template-columns:1fr}}
+#host{margin:0 auto}
+.cols{display:grid;grid-template-columns:330px minmax(0,1fr) 230px;grid-template-areas:'izq bolas der';gap:16px;align-items:start}
+#izq{grid-area:izq}#bolas{grid-area:bolas}#der{grid-area:der}
+@media(max-width:1400px){.cols{grid-template-columns:300px minmax(0,1fr) 200px;gap:12px}}
+@media(max-width:1180px){.cols{grid-template-columns:300px minmax(0,1fr);grid-template-areas:'izq bolas' 'der bolas';grid-template-rows:auto 1fr}}
+@media(max-width:820px){.cols{grid-template-columns:minmax(0,1fr);grid-template-areas:'izq' 'bolas' 'der';grid-template-rows:none}}
 #qr{background:#fff;border-radius:10px;padding:10px;width:100%;max-width:280px;margin:0 auto}
 #qr svg{display:block;width:100%;height:auto}
 .url{font-size:.75rem;word-break:break-all;color:var(--mut);margin-top:8px}
@@ -32,19 +35,27 @@ input,select{font:inherit;border-radius:10px;border:1px solid #46598a;background
 #cuentas th:first-child,#cuentas td:first-child{text-align:left;padding-left:0;white-space:normal;overflow-wrap:anywhere}
 #cuentas .paga{color:#ff8a93;font-weight:800}
 #cuentas .gana{color:var(--ok);font-weight:800}
-#deudas{margin-top:14px}
+#cuentas{font-size:.95rem}
+#cuentas td:first-child{min-width:5.2em}
+#cuentas td:last-child{white-space:normal}
+#cuentas .marca{display:block;color:var(--mut)}
+#cuentas.sinmarca .marca{display:none}
 #deudas ul{list-style:none;margin-top:4px}
 #deudas li{display:flex;gap:8px;padding:6px 0;border-bottom:1px solid #2f4272}
 #deudas li span{flex:1;overflow-wrap:anywhere}
 #deudas li b{color:var(--acc);white-space:nowrap}
 #deudas small{color:var(--mut)}
 #bCero{margin-top:10px;width:100%;padding:8px;font-size:.85rem}
-#bola{width:min(34vh,260px);height:min(34vh,260px);border-radius:50%;margin:0 auto 10px;background:radial-gradient(circle at 35% 30%,#ffd27a,var(--acc) 60%,#c97a00);display:flex;align-items:center;justify-content:center;color:#14213d}
-#bola span{background:#fff;border-radius:50%;width:68%;height:68%;display:flex;align-items:center;justify-content:center;font-size:min(14vh,110px);font-weight:900}
+#bola{--d:min(42vh,72vw,440px);width:var(--d);height:var(--d);border-radius:50%;margin:0 auto 10px;background:radial-gradient(circle at 35% 30%,#ffd27a,var(--acc) 60%,#c97a00);display:flex;align-items:center;justify-content:center;color:#14213d}
+#bola span{background:#fff;border-radius:50%;width:68%;height:68%;display:flex;align-items:center;justify-content:center;font-size:calc(var(--d)*.42);font-weight:900}
 .ctrl{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;margin-bottom:10px}
 #ultimos{text-align:center;color:var(--mut);min-height:1.4em;margin-bottom:10px}
 #tablero{display:grid;grid-template-columns:repeat(10,1fr);gap:4px}
-#tablero div{aspect-ratio:1.4;display:flex;align-items:center;justify-content:center;background:var(--panel);border-radius:6px;color:#6f80a8;font-weight:700;font-size:clamp(.8rem,1.8vw,1.3rem)}
+#tablero div{aspect-ratio:1.4;display:flex;align-items:center;justify-content:center;background:var(--panel);border-radius:6px;color:#6f80a8;font-weight:700;font-size:clamp(.85rem,2vw,1.9rem)}
+/* Portátil: 15 columnas para que se vea el tablero entero */
+@media(min-width:1181px) and (max-width:1799px){#bola{--d:min(34vh,400px)}#tablero{grid-template-columns:repeat(15,1fr)}#tablero div{aspect-ratio:auto;height:max(42px,calc((64vh - 285px)/6));font-size:1.55rem}}
+/* Pantalla grande: bola a la izquierda y tablero a la derecha, todo a la vista */
+@media(min-width:1800px){#bolas{display:grid;grid-template-columns:440px minmax(0,1fr);gap:20px;align-items:center}#tablero div{aspect-ratio:auto;height:max(56px,calc((100vh - 190px)/9));font-size:2.3rem}}
 #tablero div.s{background:var(--acc);color:#14213d}
 #aviso{text-align:center;font-size:1.3rem;font-weight:800;color:var(--ok);min-height:1.5em;margin-bottom:6px}
 /* Jugador */
@@ -101,23 +112,18 @@ body.navidad{--panel:#0f4a30;--mut:#b9d6c5;--acc:#ffd166;--ok:#7be0a3;background
   <h1>🎄 Bingo de Navidad 🎄</h1>
   <div id="aviso"></div>
   <div class="cols">
-    <aside class="panel">
+    <aside id="izq" class="panel">
       <div id="qr"></div>
       <div class="url">Escanea para jugar · <a id="enlace" target="_blank" rel="noopener">abrir enlace</a></div>
       <div id="bote"></div>
       <h3 style="margin-top:14px">Jugadores (<span id="njug">0</span>)</h3>
       <table id="cuentas">
-        <thead><tr><th>Nombre</th><th>Marca</th><th>Gasta</th><th>Gana</th><th>A cobrar</th></tr></thead>
+        <thead><tr><th>Nombre</th><th>Gasta</th><th>Gana</th><th>A cobrar</th></tr></thead>
         <tbody id="jugadores"></tbody>
       </table>
-      <div id="deudas" hidden>
-        <h3>Quién paga a quién</h3>
-        <small id="deudasNota"></small>
-        <ul id="pagos"></ul>
-      </div>
-      <button id="bCero" class="sec" hidden>Poner cuentas a cero</button>
     </aside>
-    <section>
+    <section id="bolas">
+      <div>
       <div id="bola"><span id="numero">–</span></div>
       <div id="ultimos"></div>
       <div class="ctrl">
@@ -133,8 +139,17 @@ body.navidad{--panel:#0f4a30;--mut:#b9d6c5;--acc:#ffd166;--ok:#7be0a3;background
         </select></label>
         <button id="bNueva" class="sec">Nueva partida</button>
       </div>
+      </div>
       <div id="tablero"></div>
     </section>
+    <aside id="der" class="panel">
+      <div id="deudas">
+        <h3>Quién paga a quién</h3>
+        <small id="deudasNota"></small>
+        <ul id="pagos"></ul>
+      </div>
+      <button id="bCero" class="sec" hidden>Poner cuentas a cero</button>
+    </aside>
   </div>
 </main>
 
@@ -2575,8 +2590,7 @@ function presentador(){
   }
   function pintarPagos(){
     const lista = pagos();
-    $('deudas').hidden = !lista.length;
-    $('deudasNota').textContent = g.fase === 'cuenta' || g.fase === 'jugando' ? 'Sin contar la partida en juego' : 'Con todas las partidas terminadas';
+    $('deudasNota').textContent = !lista.length ? 'Nadie debe nada todavía' : g.fase === 'cuenta' || g.fase === 'jugando' ? 'Sin contar la partida en juego' : 'Con todas las partidas terminadas';
     $('pagos').replaceChildren(...lista.map(p => {
       const li = document.createElement('li'), t = document.createElement('span'), b = document.createElement('b');
       t.textContent = p.de + ' paga a ' + p.a; b.textContent = euros(p.importe); li.append(t, b); return li;
@@ -2646,7 +2660,8 @@ function presentador(){
   }
   function pintarVoz(){
     const v = elegirVoz();
-    $('quien').textContent = !v ? '' : /es[-_]CU/i.test(v.lang) ? '🇨🇺 cubana' : '(' + v.name + '; para la cubana, abre con Edge)';
+    $('quien').textContent = !v ? '' : /es[-_]CU/i.test(v.lang) ? '🇨🇺 cubana' : '(' + v.name + ')';
+    $('quien').title = 'La voz cubana solo está en Microsoft Edge';
   }
   if (window.speechSynthesis) { speechSynthesis.addEventListener?.('voiceschanged', pintarVoz); pintarVoz(); }
 
@@ -2710,7 +2725,7 @@ function presentador(){
     $('ultimos').textContent = u.length > 1 ? 'Anteriores: ' + u.slice(-6,-1).reverse().join(' · ') : '';
     [...$('tablero').children].forEach((d,i) => d.classList.toggle('s', u.includes(i+1)));
     $('bIniciar').hidden = g.fase !== 'espera';
-    $('precio').value = g.precio; $('precio').disabled = enJuego();
+    $('precio').value = g.precio; $('precio').disabled = enJuego(); $('precio').parentElement.hidden = enJuego();
     $('bSacar').hidden = $('bAuto').hidden = g.fase !== 'jugando';
     $('bAuto').textContent = auto ? '⏸ Pausar' : 'Automático';
     $('aviso').textContent = g.bingo.length ? '🏆 ¡BINGO de ' + g.bingo[0] + '! Gana ' + euros(premioBingo()) : g.linea.length ? '✅ Línea de ' + g.linea[0] + ': gana ' + euros(premioLinea()) : '';
@@ -2721,15 +2736,18 @@ function presentador(){
     for (const [id,j] of jugadores) if (Date.now() - j.visto > 20000) jugadores.delete(id);
     const t = totales();
     for (const [id,j] of jugadores) (t[id] ||= {gasta:0, gana:0}).nombre = j.nombre;
+    const acabada = g.fase === 'fin';  // lo marcado (y el orden por marcados) solo se enseña al acabar
+    $('cuentas').classList.toggle('sinmarca', !acabada);
     const n = id => jugadores.has(id) ? jugadores.get(id).n : -1;
-    $('jugadores').replaceChildren(...Object.entries(t).sort((a,b) => n(b[0])-n(a[0])).map(([id,c]) => {
+    $('jugadores').replaceChildren(...Object.entries(t).sort((a,b) => (acabada ? n(b[0])-n(a[0]) : 0) || a[1].nombre.localeCompare(b[1].nombre)).map(([id,c]) => {
       const tr = document.createElement('tr');
       const neto = c.gana - c.gasta, cartones = enJuego() ? g.pagan[id]?.c : jugadores.get(id)?.c;
       const celda = (x, clase='') => { const td = document.createElement('td'); td.textContent = x; td.className = clase; tr.append(td); };
       celda(c.nombre + (cartones === 2 ? ' ×2' : ''));
-      celda(n(id) < 0 ? '–' : n(id) + '/15');
+      const m = document.createElement('small');
+      m.className = 'marca'; m.textContent = ' ' + (n(id) < 0 ? '–' : n(id) + '/15') + ' '; tr.firstChild.append(m);
       celda(euros(c.gasta)); celda(euros(c.gana));
-      celda(neto < 0 ? 'paga ' + euros(-neto) : neto > 0 ? 'cobra ' + euros(neto) : euros(0), neto < 0 ? 'paga' : neto > 0 ? 'gana' : '');
+      celda(neto < 0 ? 'paga ' + euros(-neto).replace(' ', '\u00a0') : neto > 0 ? 'cobra ' + euros(neto).replace(' ', '\u00a0') : euros(0), neto < 0 ? 'paga' : neto > 0 ? 'gana' : '');
       return tr;
     }));
     const b = document.createElement('b'); b.textContent = 'Bote ' + euros(bote());

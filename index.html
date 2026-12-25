@@ -80,6 +80,8 @@ button.c.no{animation:no .35s}
 @media(orientation:portrait){.c{aspect-ratio:3/5.5}}
 .dos .c{aspect-ratio:3/3.6}
 #player .ctrl button{flex:1}
+#ultimo{margin-bottom:8px;font-size:.9rem;color:var(--mut)}
+#ultimo b{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;margin-left:4px;border-radius:50%;background:var(--a2);color:#fff;font-size:1.05rem;box-shadow:0 0 0 2px var(--acc)}
 #dinero{margin-top:14px;padding:12px;border-radius:14px;background:var(--panel)}
 #dinero .neto{font-size:1.5rem;font-weight:800}
 #dinero .debe{color:#ff9aa2}#dinero .cobra{color:#7be0a3}
@@ -169,6 +171,7 @@ button.saldar{display:inline-block;margin-top:4px;padding:3px 10px;font-size:.8r
   </form>
   <div id="juego" hidden>
     <div id="estado">Esperando al presentador…</div>
+    <div id="ultimo" hidden>Último número: <b></b></div>
     <label>Cartones: <select id="cuantos"><option value="1">1</option><option value="2">2</option></select></label>
     <div id="cartones"></div>
     <div>Marcados: <b id="marcados">0/15</b></div>
@@ -2522,6 +2525,8 @@ function conectar(url){
 }
 
 const euros = c => (c/100).toFixed(2).replace('.', ',') + ' €';
+const PLAZO = window.BINGO_PLAZO || 10000;  // ms para que cante quien empata con la misma bola
+const nombres = l => l.length < 2 ? l.join('') : l.slice(0,-1).join(', ') + ' y ' + l[l.length-1];
 const cuantosOk = c => Number(c) === 2 ? 2 : 1;  // máximo 2 cartones por persona
 
 // a = color principal, b = segundo color (claro, medio, oscuro); f = fondo; t = tela de cada cartón; r = rayas; i = adornos de los huecos
@@ -2577,10 +2582,12 @@ function presentador(){
   document.body.prepend(nieve);
   let g = leer('bingo-host');
   const VERSION = 2;  // al subirla se borran partidas y cuentas guardadas (la sala y el QR se mantienen)
-  const nuevaRonda = () => ({v:VERSION, juego:codigo(6), fase:'espera', sacados:[], linea:[], bingo:[], pagan:{}, lineaId:'', bingoId:''});
+  const nuevaRonda = () => ({v:VERSION, juego:codigo(6), fase:'espera', sacados:[], linea:[], bingo:[], pagan:{}, lineaIds:[], bingoIds:[], ventana:null});
   if (!g || !g.sala) g = {sala:codigo(6), ...nuevaRonda()};
   if (g.v !== VERSION) g = {sala:g.sala, ...nuevaRonda()};
-  g.pagan ||= {}; g.cuentas ||= {}; g.precio ||= 50; g.tema ||= 'navidad';
+  g.pagan ||= {}; g.cuentas ||= {}; g.lineaIds ||= g.lineaId ? [g.lineaId] : []; g.bingoIds ||= g.bingoId ? [g.bingoId] : [];
+  delete g.lineaId; delete g.bingoId;
+  g.precio ||= 50; g.tema ||= 'navidad';
   aplicarTema(g.tema);
   $('tema').append(...Object.entries(TEMAS).map(([id,T]) => new Option(T.n, id)));
   $('tema').value = temaPuesto;
@@ -2594,6 +2601,12 @@ function presentador(){
   const enJuego = () => g.fase !== 'espera';
   const bote = () => g.precio * (enJuego() ? Object.values(g.pagan) : [...jugadores.values()]).reduce((s,p) => s + p.c, 0);
   const premioLinea = () => Math.round(bote()*.3), premioBingo = () => bote() - premioLinea();
+  // Empates: a partes iguales; los céntimos sueltos, para quien cantó antes.
+  const repartir = (total, n) => Array.from({length:n}, (_,i) => Math.floor(total/n) + (i < total % n ? 1 : 0));
+  const textoPremio = (quienes, total) => {
+    const p = repartir(total, quienes.length);
+    return p.length === 1 ? 'gana ' + euros(p[0]) : p[0] === p[p.length-1] ? euros(p[0]) + ' por persona' : quienes.map((q,i) => q + ' ' + euros(p[i])).join(' · ');
+  };
   const apuntar = (id, nombre, c) => {
     if (g.fase === 'cuenta' || g.fase === 'jugando') { g.pagan[id] = {nombre, c}; guardar('bingo-host', g); }
   };
@@ -2603,8 +2616,8 @@ function presentador(){
     for (const id in g.cuentas) t[id] = {...g.cuentas[id]};
     if (soloCerradas ? g.fase === 'fin' : enJuego()) {
       for (const id in g.pagan) { t[id] ||= {gasta:0, gana:0}; t[id].nombre = g.pagan[id].nombre; t[id].gasta += g.precio * g.pagan[id].c; }
-      if (t[g.lineaId]) t[g.lineaId].gana += premioLinea();
-      if (t[g.bingoId]) t[g.bingoId].gana += premioBingo();
+      for (const [ids, total] of [[g.lineaIds, premioLinea()], [g.bingoIds, premioBingo()]])
+        repartir(total, ids.length).forEach((c,i) => { if (t[ids[i]]) t[ids[i]].gana += c; });
     }
     return t;
   }
@@ -2688,9 +2701,9 @@ function presentador(){
   function publicar(){
     guardar('bingo-host', g);
     if (!cli) return;
-    const {sala, cuentas, pagan, lineaId, bingoId, ...estado} = g;
+    const {sala, cuentas, pagan, ventana, ...estado} = g;
     const saldos = Object.fromEntries(Object.entries(totales()).map(([id,c]) => [id, [c.gasta, c.gana, c.ajuste || 0]]));
-    cli.publish(base+'estado', JSON.stringify({...estado, saldos, pagos:pagos(), t:Date.now()}), {retain:true, qos:1});
+    cli.publish(base+'estado', JSON.stringify({...estado, ventana:ventana && ventana.tipo, saldos, pagos:pagos(), t:Date.now()}), {retain:true, qos:1});
   }
 
   function canto(m){
@@ -2699,15 +2712,46 @@ function presentador(){
     const filaOk = f => Array.isArray(f) && new Set(f).size === 5 && f.every(n => salidos.has(n));
     const todos = m.filas.flat();
     apuntar(m.id, nombre, cuantosOk(m.c));
-    if (m.tipo === 'bingo' && m.filas.length === 3 && m.filas.every(filaOk) && new Set(todos).size === 15) {
-      if (!g.linea.length) { g.linea = [nombre]; g.lineaId = m.id; }  // bingo sin línea previa: se lleva las dos
-      g.bingo = [nombre]; g.bingoId = m.id; g.fase = 'fin'; parar();
-      decir('¡Bingo de ' + nombre + '!');
-    } else if (m.tipo === 'linea' && !g.linea.length && m.filas.some(filaOk)) {
-      g.linea = [nombre]; g.lineaId = m.id; parar();
-      decir('¡Línea de ' + nombre + '!');
+    const abierta = g.ventana && g.ventana.tipo;
+    if (m.tipo === 'bingo' && !g.bingoIds.includes(m.id) && m.filas.length === 3 && m.filas.every(filaOk) && new Set(todos).size === 15) {
+      g.bingo.push(nombre); g.bingoIds.push(m.id);
+      decir((g.bingo.length > 1 ? '¡También bingo de ' : '¡Bingo de ') + nombre + '!');
+      if (abierta !== 'bingo') abrirVentana('bingo');
+    } else if (m.tipo === 'linea' && !g.lineaIds.includes(m.id) && (g.linea.length ? abierta === 'linea' : !abierta) && m.filas.some(filaOk)) {
+      g.linea.push(nombre); g.lineaIds.push(m.id);
+      decir((g.linea.length > 1 ? '¡También línea de ' : '¡Línea de ') + nombre + '!');
+      if (!abierta) abrirVentana('linea');
     } else return;
     publicar(); pintar();
+  }
+
+  // Al cantar se para el juego unos segundos, por si alguien más lo tiene con la misma bola.
+  let ventanaTimer;
+  function abrirVentana(tipo){
+    parar(); g.ventana = {tipo, hasta:Date.now() + PLAZO}; vigilarVentana();
+  }
+  function vigilarVentana(){
+    clearInterval(ventanaTimer);
+    ventanaTimer = setInterval(() => {
+      if (!g.ventana) return clearInterval(ventanaTimer);
+      if (Date.now() < g.ventana.hasta) return pintarAviso();
+      clearInterval(ventanaTimer);
+      const esBingo = g.ventana.tipo === 'bingo', quienes = esBingo ? g.bingo : g.linea;
+      g.ventana = null;
+      if (esBingo) {
+        if (!g.linea.length) { g.linea = [...g.bingo]; g.lineaIds = [...g.bingoIds]; }  // bingo sin línea previa: se lleva las dos
+        g.fase = 'fin';
+      }
+      if (quienes.length > 1) decir('Se reparten ' + (esBingo ? 'el bingo ' : 'la línea ') + nombres(quienes));
+      publicar(); pintar();
+    }, 250);
+  }
+  if (g.ventana) vigilarVentana();
+
+  function pintarAviso(){
+    const espera = g.ventana ? ' · ¿Alguien más? ' + Math.max(0, Math.ceil((g.ventana.hasta - Date.now())/1000)) + ' s' : '';
+    $('aviso').textContent = (g.bingo.length ? '🏆 ¡BINGO de ' + nombres(g.bingo) + '! ' + textoPremio(g.bingo, premioBingo())
+      : g.linea.length ? '✅ Línea de ' + nombres(g.linea) + ': ' + textoPremio(g.linea, premioLinea()) : '') + espera;
   }
 
   // Voz cubana (Belkys, incluida en Microsoft Edge); si no está, la femenina más cercana.
@@ -2735,7 +2779,7 @@ function presentador(){
   }
 
   function sacar(){
-    if (g.fase !== 'jugando' || contando) return;
+    if (g.fase !== 'jugando' || contando || g.ventana) return;
     const quedan = [];
     for (let n=1; n<=90; n++) if (!g.sacados.includes(n)) quedan.push(n);
     if (!quedan.length) return parar();
@@ -2748,6 +2792,7 @@ function presentador(){
   function parar(){ clearInterval(auto); auto = null; pintar(); }
   function alternarAuto(){
     if (auto) return parar();
+    if (g.ventana) return;
     sacar(); auto = setInterval(sacar, $('vel').value*1000); pintar();
   }
 
@@ -2764,6 +2809,7 @@ function presentador(){
   $('bAuto').onclick = alternarAuto;
   $('vel').onchange = () => { if (auto) { clearInterval(auto); auto = setInterval(sacar, $('vel').value*1000); } };
   $('bNueva').onclick = () => {
+    if (g.ventana) return;
     if (g.fase === 'jugando' && !confirm('¿Anular esta partida y repartir cartones nuevos? No se cobrará ni se pagará nada de esta partida.')) return;
     g = {sala:g.sala, precio:g.precio, tema:g.tema, cuentas:g.fase === 'fin' ? totales() : g.cuentas, ...nuevaRonda()}; contando = false; parar(); publicar(); pintar();
   };
@@ -2787,7 +2833,8 @@ function presentador(){
     $('precio').value = g.precio; $('precio').disabled = enJuego(); $('precio').parentElement.hidden = enJuego();
     $('bSacar').hidden = $('bAuto').hidden = g.fase !== 'jugando';
     $('bAuto').textContent = auto ? '⏸ Pausar' : 'Automático';
-    $('aviso').textContent = g.bingo.length ? '🏆 ¡BINGO de ' + g.bingo[0] + '! Gana ' + euros(premioBingo()) : g.linea.length ? '✅ Línea de ' + g.linea[0] + ': gana ' + euros(premioLinea()) : '';
+    pintarAviso();
+    $('bSacar').disabled = $('bAuto').disabled = $('bNueva').disabled = !!g.ventana;
     pintarJugadores();
   }
 
@@ -2877,6 +2924,9 @@ function jugador(){
 
   const filas = k => k.filas.map(f => f.filter(n => n));
   const hecha = (k, f) => f.every(n => k.marcas.includes(n));
+  // Se puede cantar si nadie lo ha hecho aún o si sigue abierto el plazo para empatar.
+  const puedo = tipo => estado.fase === 'jugando' && !(estado[tipo+'Ids'] || []).includes(yo.id) &&
+    (estado[tipo].length ? estado.ventana === tipo : tipo === 'bingo' || !estado.ventana);
   const conLinea = () => mio.cartones.find(k => filas(k).some(f => hecha(k, f)));
   const conBingo = () => mio.cartones.find(k => filas(k).every(f => hecha(k, f)));
   const hola = () => {
@@ -2932,16 +2982,18 @@ function jugador(){
       return d;
     }));
     pintarDinero();
+    $('ultimo').hidden = !estado.sacados.length;
+    $('ultimo').lastChild.textContent = estado.sacados[estado.sacados.length-1] || '';
     $('marcados').textContent = mio.cartones.map(k => k.marcas.length + '/15').join(' · ');
     [...$('cuantos').options].forEach(o => o.textContent = o.value + (estado.precio ? ' (' + euros(estado.precio * o.value) + ')' : ''));
     $('cuantos').value = mio.cartones.length; $('cuantos').disabled = estado.fase !== 'espera';
-    const jugando = estado.fase === 'jugando';
-    $('bLinea').disabled = !(jugando && !estado.linea.length && conLinea());
-    $('bBingo').disabled = !(jugando && conBingo());
+    $('bLinea').disabled = !(puedo('linea') && conLinea());
+    $('bBingo').disabled = !(puedo('bingo') && conBingo());
     $('estado').textContent =
-      estado.bingo.length ? '🏆 ¡BINGO de ' + estado.bingo[0] + '!' :
+      estado.ventana && puedo(estado.ventana) ? (estado.ventana === 'bingo' ? '🏆 ¡BINGO de ' + nombres(estado.bingo) : '✅ Línea de ' + nombres(estado.linea)) + '! Si tú también, ¡canta ya!' :
+      estado.bingo.length ? '🏆 ¡BINGO de ' + nombres(estado.bingo) + '!' :
       estado.fase === 'espera' ? 'Elige tu cartón. La partida empezará pronto…' :
-      estado.linea.length ? '✅ Línea de ' + estado.linea[0] + '. ¡A por el bingo!' :
+      estado.linea.length ? '✅ Línea de ' + nombres(estado.linea) + '. ¡A por el bingo!' :
       '¡A jugar! Marca los números cuando salgan';
   }
 
@@ -2973,7 +3025,7 @@ function jugador(){
     if (!k) return;
     const aviso = JSON.stringify({id:yo.id, nombre:yo.nombre, juego:mio.juego, c:mio.cartones.length, tipo, filas:filas(k)}), juego = mio.juego;
     const enviar = () => {
-      if (estado.juego !== juego || estado.fase !== 'jugando' || (tipo === 'linea' && estado.linea.length) || !intentos--) return;
+      if (estado.juego !== juego || !puedo(tipo) || !intentos--) return;
       cli.publish(base+'canto', aviso, {qos:1});
       setTimeout(enviar, 1500);
     };

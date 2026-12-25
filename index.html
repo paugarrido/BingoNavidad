@@ -32,6 +32,12 @@ input,select{font:inherit;border-radius:10px;border:1px solid #46598a;background
 #cuentas th:first-child,#cuentas td:first-child{text-align:left;padding-left:0;white-space:normal;overflow-wrap:anywhere}
 #cuentas .paga{color:#ff8a93;font-weight:800}
 #cuentas .gana{color:var(--ok);font-weight:800}
+#deudas{margin-top:14px}
+#deudas ul{list-style:none;margin-top:4px}
+#deudas li{display:flex;gap:8px;padding:6px 0;border-bottom:1px solid #2f4272}
+#deudas li span{flex:1;overflow-wrap:anywhere}
+#deudas li b{color:var(--acc);white-space:nowrap}
+#deudas small{color:var(--mut)}
 #bCero{margin-top:10px;width:100%;padding:8px;font-size:.85rem}
 #bola{width:min(34vh,260px);height:min(34vh,260px);border-radius:50%;margin:0 auto 10px;background:radial-gradient(circle at 35% 30%,#ffd27a,var(--acc) 60%,#c97a00);display:flex;align-items:center;justify-content:center;color:#14213d}
 #bola span{background:#fff;border-radius:50%;width:68%;height:68%;display:flex;align-items:center;justify-content:center;font-size:min(14vh,110px);font-weight:900}
@@ -45,10 +51,20 @@ input,select{font:inherit;border-radius:10px;border:1px solid #46598a;background
 #player{max-width:700px;margin:0 auto;text-align:center}
 #unirse input{width:100%;margin:10px 0;text-align:center}
 #estado{font-size:1.1rem;margin:8px 0;min-height:1.5em}
-.carton{display:grid;grid-template-columns:repeat(9,1fr);gap:3px;background:var(--acc);padding:5px;border-radius:12px;margin:10px 0}
-.c{aspect-ratio:3/4.4;background:#fdfcf7;border-radius:5px;border:0;padding:0;color:#14213d;font-weight:800;font-size:clamp(1.05rem,5.6vw,2.2rem);display:flex;align-items:center;justify-content:center}
-.c.v{background:#e9dfc3}
-button.c.m{background:var(--mark);color:#fff}
+.carton{--tela:#a3172b;display:grid;grid-template-columns:repeat(9,1fr);gap:3px;margin:12px 0;padding:8px;border-radius:16px;border:7px solid transparent;
+  background:linear-gradient(var(--tela),var(--tela)) padding-box,repeating-linear-gradient(45deg,#fff 0 10px,#d62839 10px 20px) border-box;box-shadow:0 4px 14px rgba(0,0,0,.4)}
+.carton+.carton{--tela:#0f5132;background:linear-gradient(var(--tela),var(--tela)) padding-box,repeating-linear-gradient(45deg,#fff 0 10px,#1b8a4b 10px 20px) border-box}
+.carton::before{content:'🎄 Feliz Navidad 🎄';grid-column:1/-1;color:#ffe08a;font:italic 700 1.15rem Georgia,serif;padding-bottom:3px}
+.c{position:relative;aspect-ratio:3/4.4;background:#fffaf0;border-radius:7px;border:0;padding:0;color:#7a0f1f;font-weight:800;font-size:clamp(1.05rem,5.6vw,2.2rem);display:flex;align-items:center;justify-content:center}
+.carton+.carton .c{color:#0b4528}
+.c.v{background:rgba(255,255,255,.13)}
+.c.v::before{content:'❄️';font-size:.7em;opacity:.75}
+.c.v:nth-of-type(3n)::before{content:'⭐'}
+.c.v:nth-of-type(4n)::before{content:'🎁'}
+/* Marcado: bola de Navidad */
+.carton button.c.m{color:#fff;background:radial-gradient(circle at 35% 28%,#ff8c96 0,#d62839 38%,#8f1022 100%);border-radius:50%;box-shadow:0 0 0 2px #ffd166}
+.carton+.carton button.c.m{background:radial-gradient(circle at 35% 28%,#7be0a3 0,#16803f 38%,#07421f 100%)}
+.c.m::before{content:'';position:absolute;top:-3px;width:28%;height:7px;border-radius:3px 3px 0 0;background:#ffd166}
 button.c.no{animation:no .35s}
 @keyframes no{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
 @media(orientation:portrait){.c{aspect-ratio:3/5.5}}
@@ -73,6 +89,11 @@ button.c.no{animation:no .35s}
         <thead><tr><th>Nombre</th><th>Marca</th><th>Gasta</th><th>Gana</th><th>A cobrar</th></tr></thead>
         <tbody id="jugadores"></tbody>
       </table>
+      <div id="deudas" hidden>
+        <h3>Quién paga a quién</h3>
+        <small id="deudasNota"></small>
+        <ul id="pagos"></ul>
+      </div>
       <button id="bCero" class="sec" hidden>Poner cuentas a cero</button>
     </aside>
     <section>
@@ -2492,15 +2513,45 @@ function presentador(){
     if (g.fase === 'cuenta' || g.fase === 'jugando') { g.pagan[id] = {nombre, c}; guardar('bingo-host', g); }
   };
   // Partidas cerradas + la partida actual. Si se anula una partida a medias, no cuenta.
-  function totales(){
+  function totales(soloCerradas){
     const t = {};
     for (const id in g.cuentas) t[id] = {...g.cuentas[id]};
-    if (enJuego()) {
+    if (soloCerradas ? g.fase === 'fin' : enJuego()) {
       for (const id in g.pagan) { t[id] ||= {gasta:0, gana:0}; t[id].nombre = g.pagan[id].nombre; t[id].gasta += g.precio * g.pagan[id].c; }
       if (t[g.lineaId]) t[g.lineaId].gana += premioLinea();
       if (t[g.bingoId]) t[g.bingoId].gana += premioBingo();
     }
     return t;
+  }
+
+  // Estilo Tricount: el que más debe paga al que más tiene que recibir, hasta saldar todo.
+  function pagos(){
+    const deben = [], reciben = [];
+    for (const c of Object.values(totales(true))) {
+      const neto = c.gana - c.gasta;
+      if (neto) (neto < 0 ? deben : reciben).push({nombre:c.nombre, queda:Math.abs(neto)});
+    }
+    const lista = [], mayor = (a,b) => b.queda - a.queda;
+    while (deben.length && reciben.length) {
+      deben.sort(mayor); reciben.sort(mayor);
+      const d = deben[0];
+      const r = reciben.find(x => x.queda === d.queda) || reciben[0];  // si cuadra exacto, un solo pago
+      const importe = Math.min(d.queda, r.queda);
+      lista.push({de:d.nombre, a:r.nombre, importe});
+      d.queda -= importe; r.queda -= importe;
+      if (!d.queda) deben.shift();
+      if (!r.queda) reciben.splice(reciben.indexOf(r), 1);
+    }
+    return lista;
+  }
+  function pintarPagos(){
+    const lista = pagos();
+    $('deudas').hidden = !lista.length;
+    $('deudasNota').textContent = g.fase === 'cuenta' || g.fase === 'jugando' ? 'Sin contar la partida en juego' : 'Con todas las partidas terminadas';
+    $('pagos').replaceChildren(...lista.map(p => {
+      const li = document.createElement('li'), t = document.createElement('span'), b = document.createElement('b');
+      t.textContent = p.de + ' paga a ' + p.a; b.textContent = euros(p.importe); li.append(t, b); return li;
+    }));
   }
 
   // Elige el primer servidor que responda; el QR lleva cuál es.
@@ -2654,10 +2705,12 @@ function presentador(){
     }));
     const b = document.createElement('b'); b.textContent = 'Bote ' + euros(bote());
     $('bote').replaceChildren(b, 'Línea ' + euros(premioLinea()) + ' · Bingo ' + euros(premioBingo()));
+    pintarPagos();
     $('bCero').hidden = enJuego() || !Object.keys(g.cuentas).length;
     $('njug').textContent = jugadores.size;
   }
   setInterval(pintarJugadores, 5000);
+  setInterval(() => { if (cli && cli.connected) publicar(); }, 5000);  // por si a algún móvil se le perdió un número
   pintar();
 }
 
@@ -2716,6 +2769,8 @@ function jugador(){
     if (cli && cli.connected) cli.publish(base+'jugador/'+yo.id, JSON.stringify({id:yo.id, nombre:yo.nombre, juego:mio && mio.juego,
       c:mio ? mio.cartones.length : cuantosOk(yo.cartones), n:mio ? Math.max(...mio.cartones.map(k => k.marcas.length)) : 0}));
   };
+  let holaTimer;
+  const holaPronto = () => { clearTimeout(holaTimer); holaTimer = setTimeout(hola, 600); };  // agrupa toques seguidos
   // Uno o dos cartones: solo se puede cambiar antes de que empiece la partida.
   $('cuantos').onchange = () => {
     if (!estado || estado.fase !== 'espera') return pintar();
@@ -2727,7 +2782,9 @@ function jugador(){
 
   function recibir(m){
     if (estado && m.t < estado.t) return;
+    const igual = estado && JSON.stringify({...estado, t:0}) === JSON.stringify({...m, t:0});
     estado = m;
+    if (igual) return;  // reenvío sin novedades: no se redibuja para no estorbar los toques
     if (!mio || mio.juego !== m.juego) {
       mio = {juego:m.juego, cartones:Array.from({length:cuantosOk(yo.cartones)}, nuevoCarton)};
       guardar('bingo-carton-' + sala, mio); hola();
@@ -2767,10 +2824,20 @@ function jugador(){
     }
     if (!k.marcas.includes(n)) { k.marcas.push(n); navigator.vibrate?.(40); }
     guardar('bingo-carton-' + sala, mio);
-    pintar(); hola();
+    pintar(); holaPronto();
   }
 
-  const cantar = (tipo, k) => k && cli.publish(base+'canto', JSON.stringify({id:yo.id, nombre:yo.nombre, juego:mio.juego, c:mio.cartones.length, tipo, filas:filas(k)}), {qos:1});
+  // Se repite hasta que el presentador lo confirme, por si se pierde el aviso.
+  const cantar = (tipo, k, intentos = 8) => {
+    if (!k) return;
+    const aviso = JSON.stringify({id:yo.id, nombre:yo.nombre, juego:mio.juego, c:mio.cartones.length, tipo, filas:filas(k)}), juego = mio.juego;
+    const enviar = () => {
+      if (estado.juego !== juego || estado.fase !== 'jugando' || (tipo === 'linea' && estado.linea.length) || !intentos--) return;
+      cli.publish(base+'canto', aviso, {qos:1});
+      setTimeout(enviar, 1500);
+    };
+    enviar();
+  };
   $('bLinea').onclick = () => cantar('linea', conLinea());
   $('bBingo').onclick = () => cantar('bingo', conBingo());
 }

@@ -3031,23 +3031,31 @@ function jugador(){
   let fiestaTimer;
   const cerrarFiesta = () => { clearTimeout(fiestaTimer); $('fiesta').hidden = true; };
   $('fiesta').onclick = cerrarFiesta;
-  function mostrarFiesta(clase, icono, titulo, texto){
+  function mostrarFiesta(clase, icono, titulo, texto, dura = 7000){
     const caja = (tag, t, c='') => { const e = document.createElement(tag); e.textContent = t; e.className = c; return e; };
     $('fiesta').replaceChildren(caja('div', icono, clase), caja('h2', titulo), caja('p', texto));
     $('fiesta').hidden = false;
-    clearTimeout(fiestaTimer); fiestaTimer = setTimeout(cerrarFiesta, 7000);
+    clearTimeout(fiestaTimer); fiestaTimer = setTimeout(cerrarFiesta, dura);
   }
   function festejar(){
     if (estado.fase === 'espera') cerrarFiesta();
-    if (estado.fase === 'jugando' && !mio.jugada) { mio.jugada = true; guardar('bingo-carton-' + sala, mio); }
+    if (estado.fase === 'jugando' && !mio.jugada) {
+      mio.jugada = true;
+      if (estado.linea.length && !estado.ventana) mio.fiesta = 'linea';  // entró con la línea ya cantada
+      guardar('bingo-carton-' + sala, mio);
+    }
     if (!mio.jugada || !estado.premios || estado.ventana) return;
     const [linea, bingo] = estado.premios[yo.id] || [0, 0], fin = estado.fase === 'fin';
-    const toca = fin ? 'fin' : linea ? 'linea' : '';
+    const toca = fin ? 'fin' : estado.linea.length ? 'linea' : '';
     if (!toca || mio.fiesta === toca) return;
     mio.fiesta = toca; guardar('bingo-carton-' + sala, mio);
     if (fin && !estado.bingoIds.includes(yo.id)) {
       navigator.vibrate?.(300);
       return mostrarFiesta('grande', '🖕🏻', 'BINGO de ' + nombres(estado.bingo), linea ? 'Al menos te llevas la línea: ' + euros(linea) : '¡Otra vez será!');
+    }
+    if (!fin && !linea) {
+      navigator.vibrate?.(200);
+      return mostrarFiesta('grande', '🖕🏻', 'Línea de ' + nombres(estado.linea), '¡A por el bingo!', 4000);
     }
     navigator.vibrate?.([100, 60, 100, 60, 400]); confeti();
     mostrarFiesta('gana', fin ? '🏆' : '🎉', fin ? '¡BINGO, ' + yo.nombre + '!' : '¡LÍNEA, ' + yo.nombre + '!', 'Ganas ' + euros(fin ? linea + bingo : linea));

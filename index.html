@@ -18,9 +18,9 @@ input,select{font:inherit;border-radius:10px;border:1px solid #46598a;background
 #red{text-align:center;color:var(--mut);font-size:.85rem;margin-bottom:8px}
 /* Presentador */
 #host{max-width:1200px;margin:0 auto}
-.cols{display:grid;grid-template-columns:300px 1fr;gap:14px}
+.cols{display:grid;grid-template-columns:390px 1fr;gap:14px}
 @media(max-width:820px){.cols{grid-template-columns:1fr}}
-#qr{background:#fff;border-radius:10px;padding:10px;width:100%}
+#qr{background:#fff;border-radius:10px;padding:10px;width:100%;max-width:280px;margin:0 auto}
 #qr svg{display:block;width:100%;height:auto}
 .url{font-size:.75rem;word-break:break-all;color:var(--mut);margin-top:8px}
 .url a{color:var(--acc)}
@@ -30,6 +30,7 @@ input,select{font:inherit;border-radius:10px;border:1px solid #46598a;background
 #cuentas th{font-size:.75rem;color:var(--mut);text-align:right}
 #cuentas td{padding:4px 0 4px 6px;border-bottom:1px solid #2f4272;text-align:right;white-space:nowrap}
 #cuentas th:first-child,#cuentas td:first-child{text-align:left;padding-left:0;white-space:normal;overflow-wrap:anywhere}
+#cuentas .paga{color:#ff8a93;font-weight:800}
 #cuentas .gana{color:var(--ok);font-weight:800}
 #bCero{margin-top:10px;width:100%;padding:8px;font-size:.85rem}
 #bola{width:min(34vh,260px);height:min(34vh,260px);border-radius:50%;margin:0 auto 10px;background:radial-gradient(circle at 35% 30%,#ffd27a,var(--acc) 60%,#c97a00);display:flex;align-items:center;justify-content:center;color:#14213d}
@@ -44,13 +45,14 @@ input,select{font:inherit;border-radius:10px;border:1px solid #46598a;background
 #player{max-width:700px;margin:0 auto;text-align:center}
 #unirse input{width:100%;margin:10px 0;text-align:center}
 #estado{font-size:1.1rem;margin:8px 0;min-height:1.5em}
-#carton{display:grid;grid-template-columns:repeat(9,1fr);gap:3px;background:var(--acc);padding:5px;border-radius:12px;margin:10px 0}
+.carton{display:grid;grid-template-columns:repeat(9,1fr);gap:3px;background:var(--acc);padding:5px;border-radius:12px;margin:10px 0}
 .c{aspect-ratio:3/4.4;background:#fdfcf7;border-radius:5px;border:0;padding:0;color:#14213d;font-weight:800;font-size:clamp(1.05rem,5.6vw,2.2rem);display:flex;align-items:center;justify-content:center}
 .c.v{background:#e9dfc3}
 button.c.m{background:var(--mark);color:#fff}
 button.c.no{animation:no .35s}
 @keyframes no{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
 @media(orientation:portrait){.c{aspect-ratio:3/5.5}}
+.dos .c{aspect-ratio:3/3.6}
 #player .ctrl button{flex:1}
 #cuenta{position:fixed;inset:0;background:rgba(20,33,61,.94);display:flex;align-items:center;justify-content:center;font-size:35vmin;font-weight:900;color:var(--acc);z-index:9}
 </style>
@@ -68,7 +70,7 @@ button.c.no{animation:no .35s}
       <div id="bote"></div>
       <h3 style="margin-top:14px">Jugadores (<span id="njug">0</span>)</h3>
       <table id="cuentas">
-        <thead><tr><th>Nombre</th><th>Marca</th><th>Gasta</th><th>Gana</th></tr></thead>
+        <thead><tr><th>Nombre</th><th>Marca</th><th>Gasta</th><th>Gana</th><th>A cobrar</th></tr></thead>
         <tbody id="jugadores"></tbody>
       </table>
       <button id="bCero" class="sec" hidden>Poner cuentas a cero</button>
@@ -84,6 +86,9 @@ button.c.no{animation:no .35s}
           <option value="4">cada 4 s</option><option value="6" selected>cada 6 s</option><option value="9">cada 9 s</option><option value="12">cada 12 s</option>
         </select>
         <label><input type="checkbox" id="voz" checked> Voz <small id="quien"></small></label>
+        <label>Cartón <select id="precio" title="Precio de cada cartón (se cambia entre partidas)">
+          <option value="10">0,10 €</option><option value="20">0,20 €</option><option value="50">0,50 €</option><option value="100">1 €</option><option value="150">1,50 €</option><option value="200">2 €</option><option value="300">3 €</option><option value="500">5 €</option><option value="1000">10 €</option>
+        </select></label>
         <button id="bNueva" class="sec">Nueva partida</button>
       </div>
       <div id="tablero"></div>
@@ -100,8 +105,9 @@ button.c.no{animation:no .35s}
   </form>
   <div id="juego" hidden>
     <div id="estado">Esperando al presentador…</div>
-    <div id="carton"></div>
-    <div>Marcados: <b id="marcados">0</b> / 15</div>
+    <label>Cartones: <select id="cuantos"><option value="1">1</option><option value="2">2</option></select></label>
+    <div id="cartones"></div>
+    <div>Marcados: <b id="marcados">0/15</b></div>
     <div class="ctrl" style="margin-top:12px">
       <button id="bLinea" disabled>¡Línea!</button>
       <button id="bBingo" disabled>¡BINGO!</button>
@@ -2450,6 +2456,9 @@ function conectar(url){
   return c;
 }
 
+const euros = c => (c/100).toFixed(2).replace('.', ',') + ' €';
+const cuantosOk = c => Number(c) === 2 ? 2 : 1;  // máximo 2 cartones por persona
+
 let cuentaTimer;
 function cuentaAtras(hasta){
   clearInterval(cuentaTimer);
@@ -2469,26 +2478,25 @@ function presentador(){
   const nuevaRonda = () => ({v:VERSION, juego:codigo(6), fase:'espera', sacados:[], linea:[], bingo:[], pagan:{}, lineaId:'', bingoId:''});
   if (!g || !g.sala) g = {sala:codigo(6), ...nuevaRonda()};
   if (g.v !== VERSION) g = {sala:g.sala, ...nuevaRonda()};
-  g.pagan ||= {}; g.cuentas ||= {};
+  g.pagan ||= {}; g.cuentas ||= {}; g.precio ||= 50;
+  for (const id in g.pagan) if (typeof g.pagan[id] === 'string') g.pagan[id] = {nombre:g.pagan[id], c:1};
   if (g.fase === 'cuenta') g.fase = 'jugando';
   const jugadores = new Map();
   let cli, base, broker = null, auto = null, contando = false;
 
-  // Dinero, en céntimos: cada cartón cuesta 0,50 €; la línea se lleva el 30 % del bote y el bingo el 70 %.
-  const PRECIO = 50;
-  const euros = c => (c/100).toFixed(2).replace('.', ',') + ' €';
+  // Dinero, en céntimos: cada cartón cuesta g.precio; la línea se lleva el 30 % del bote y el bingo el 70 %.
   const enJuego = () => g.fase !== 'espera';
-  const bote = () => PRECIO * (enJuego() ? Object.keys(g.pagan).length : jugadores.size);
+  const bote = () => g.precio * (enJuego() ? Object.values(g.pagan) : [...jugadores.values()]).reduce((s,p) => s + p.c, 0);
   const premioLinea = () => Math.round(bote()*.3), premioBingo = () => bote() - premioLinea();
-  const apuntar = (id, nombre) => {
-    if ((g.fase === 'cuenta' || g.fase === 'jugando') && !g.pagan[id]) { g.pagan[id] = nombre; guardar('bingo-host', g); }
+  const apuntar = (id, nombre, c) => {
+    if (g.fase === 'cuenta' || g.fase === 'jugando') { g.pagan[id] = {nombre, c}; guardar('bingo-host', g); }
   };
   // Partidas cerradas + la partida actual. Si se anula una partida a medias, no cuenta.
   function totales(){
     const t = {};
     for (const id in g.cuentas) t[id] = {...g.cuentas[id]};
     if (enJuego()) {
-      for (const id in g.pagan) { t[id] ||= {gasta:0, gana:0}; t[id].nombre = g.pagan[id]; t[id].gasta += PRECIO; }
+      for (const id in g.pagan) { t[id] ||= {gasta:0, gana:0}; t[id].nombre = g.pagan[id].nombre; t[id].gasta += g.precio * g.pagan[id].c; }
       if (t[g.lineaId]) t[g.lineaId].gana += premioLinea();
       if (t[g.bingoId]) t[g.bingoId].gana += premioBingo();
     }
@@ -2511,8 +2519,8 @@ function presentador(){
       if (!m || !/^[A-Z0-9]{10}$/.test(m.id)) return;
       if (tema === base+'canto') return canto(m);
       const nuevo = !jugadores.has(m.id);
-      jugadores.set(m.id, {nombre:String(m.nombre).slice(0,20), n:m.juego === g.juego ? Number(m.n)||0 : 0, visto:Date.now()});
-      if (m.juego === g.juego) apuntar(m.id, String(m.nombre).slice(0,20));
+      jugadores.set(m.id, {nombre:String(m.nombre).slice(0,20), n:m.juego === g.juego ? Number(m.n)||0 : 0, c:cuantosOk(m.c), visto:Date.now()});
+      if (m.juego === g.juego) apuntar(m.id, String(m.nombre).slice(0,20), cuantosOk(m.c));
       pintarJugadores();
       if (nuevo) publicar();
     });
@@ -2537,7 +2545,7 @@ function presentador(){
     const nombre = String(m.nombre).slice(0,20), salidos = new Set(g.sacados);
     const filaOk = f => Array.isArray(f) && new Set(f).size === 5 && f.every(n => salidos.has(n));
     const todos = m.filas.flat();
-    apuntar(m.id, nombre);
+    apuntar(m.id, nombre, cuantosOk(m.c));
     if (m.tipo === 'bingo' && m.filas.length === 3 && m.filas.every(filaOk) && new Set(todos).size === 15) {
       if (!g.linea.length) { g.linea = [nombre]; g.lineaId = m.id; }  // bingo sin línea previa: se lleva las dos
       g.bingo = [nombre]; g.bingoId = m.id; g.fase = 'fin'; parar();
@@ -2592,7 +2600,7 @@ function presentador(){
   $('bIniciar').onclick = () => {
     if (!cli) return;
     contando = true; g.fase = 'cuenta';
-    pintarJugadores(); for (const [id,j] of jugadores) apuntar(id, j.nombre);
+    pintarJugadores(); for (const [id,j] of jugadores) apuntar(id, j.nombre, j.c);
     publicar(); pintar();
     cuentaAtras(Date.now() + 3000);
     decir('Empieza la partida');
@@ -2603,8 +2611,9 @@ function presentador(){
   $('vel').onchange = () => { if (auto) { clearInterval(auto); auto = setInterval(sacar, $('vel').value*1000); } };
   $('bNueva').onclick = () => {
     if (g.fase === 'jugando' && !confirm('¿Anular esta partida y repartir cartones nuevos? No se cobrará ni se pagará nada de esta partida.')) return;
-    g = {sala:g.sala, cuentas:g.fase === 'fin' ? totales() : g.cuentas, ...nuevaRonda()}; contando = false; parar(); publicar(); pintar();
+    g = {sala:g.sala, precio:g.precio, cuentas:g.fase === 'fin' ? totales() : g.cuentas, ...nuevaRonda()}; contando = false; parar(); publicar(); pintar();
   };
+  $('precio').onchange = () => { if (enJuego()) return pintar(); g.precio = Number($('precio').value); publicar(); pintar(); };
   $('bCero').onclick = () => {
     if (!confirm('¿Borrar lo gastado y ganado por todos?')) return;
     g.cuentas = {}; guardar('bingo-host', g); pintar();
@@ -2621,6 +2630,7 @@ function presentador(){
     $('ultimos').textContent = u.length > 1 ? 'Anteriores: ' + u.slice(-6,-1).reverse().join(' · ') : '';
     [...$('tablero').children].forEach((d,i) => d.classList.toggle('s', u.includes(i+1)));
     $('bIniciar').hidden = g.fase !== 'espera';
+    $('precio').value = g.precio; $('precio').disabled = enJuego();
     $('bSacar').hidden = $('bAuto').hidden = g.fase !== 'jugando';
     $('bAuto').textContent = auto ? '⏸ Pausar' : 'Automático';
     $('aviso').textContent = g.bingo.length ? '🏆 ¡BINGO de ' + g.bingo[0] + '! Gana ' + euros(premioBingo()) : g.linea.length ? '✅ Línea de ' + g.linea[0] + ': gana ' + euros(premioLinea()) : '';
@@ -2634,9 +2644,12 @@ function presentador(){
     const n = id => jugadores.has(id) ? jugadores.get(id).n : -1;
     $('jugadores').replaceChildren(...Object.entries(t).sort((a,b) => n(b[0])-n(a[0])).map(([id,c]) => {
       const tr = document.createElement('tr');
-      [c.nombre, n(id) < 0 ? '–' : n(id) + '/15', euros(c.gasta), euros(c.gana)].forEach((x,i) => {
-        const td = document.createElement('td'); td.textContent = x; if (i === 3 && c.gana) td.className = 'gana'; tr.append(td);
-      });
+      const neto = c.gana - c.gasta, cartones = enJuego() ? g.pagan[id]?.c : jugadores.get(id)?.c;
+      const celda = (x, clase='') => { const td = document.createElement('td'); td.textContent = x; td.className = clase; tr.append(td); };
+      celda(c.nombre + (cartones === 2 ? ' ×2' : ''));
+      celda(n(id) < 0 ? '–' : n(id) + '/15');
+      celda(euros(c.gasta)); celda(euros(c.gana));
+      celda(neto < 0 ? 'paga ' + euros(-neto) : neto > 0 ? 'cobra ' + euros(neto) : euros(0), neto < 0 ? 'paga' : neto > 0 ? 'gana' : '');
       return tr;
     }));
     const b = document.createElement('b'); b.textContent = 'Bote ' + euros(bote());
@@ -2675,6 +2688,8 @@ function jugador(){
   const broker = BROKERS[Number(params.get('b'))] || BROKERS[0];
   const yo = leer('bingo-yo') || {id:codigo(10), nombre:''};
   let cli, estado = null, mio = leer('bingo-carton-' + sala), ultimaCuenta = '', bloqueo;
+  if (mio && !mio.cartones) mio = {juego:mio.juego, cartones:[{filas:mio.filas, marcas:mio.marcas}]};
+  const nuevoCarton = () => ({filas:crearCarton(), marcas:[]});
 
   const despierto = async () => { try { bloqueo = await navigator.wakeLock.request('screen'); } catch {} };
   document.addEventListener('visibilitychange', () => { if (!document.hidden && cli) { despierto(); hola(); } });
@@ -2693,16 +2708,28 @@ function jugador(){
     setInterval(hola, 5000);
   };
 
-  const filas = () => mio.filas.map(f => f.filter(n => n));
+  const filas = k => k.filas.map(f => f.filter(n => n));
+  const hecha = (k, f) => f.every(n => k.marcas.includes(n));
+  const conLinea = () => mio.cartones.find(k => filas(k).some(f => hecha(k, f)));
+  const conBingo = () => mio.cartones.find(k => filas(k).every(f => hecha(k, f)));
   const hola = () => {
-    if (cli && cli.connected) cli.publish(base+'jugador/'+yo.id, JSON.stringify({id:yo.id, nombre:yo.nombre, juego:mio && mio.juego, n:mio ? mio.marcas.length : 0}));
+    if (cli && cli.connected) cli.publish(base+'jugador/'+yo.id, JSON.stringify({id:yo.id, nombre:yo.nombre, juego:mio && mio.juego,
+      c:mio ? mio.cartones.length : cuantosOk(yo.cartones), n:mio ? Math.max(...mio.cartones.map(k => k.marcas.length)) : 0}));
+  };
+  // Uno o dos cartones: solo se puede cambiar antes de que empiece la partida.
+  $('cuantos').onchange = () => {
+    if (!estado || estado.fase !== 'espera') return pintar();
+    yo.cartones = cuantosOk($('cuantos').value); guardar('bingo-yo', yo);
+    mio.cartones.length = Math.min(mio.cartones.length, yo.cartones);
+    if (mio.cartones.length < yo.cartones) mio.cartones.push(nuevoCarton());
+    guardar('bingo-carton-' + sala, mio); hola(); pintar();
   };
 
   function recibir(m){
     if (estado && m.t < estado.t) return;
     estado = m;
     if (!mio || mio.juego !== m.juego) {
-      mio = {juego:m.juego, filas:crearCarton(), marcas:[]};
+      mio = {juego:m.juego, cartones:Array.from({length:cuantosOk(yo.cartones)}, nuevoCarton)};
       guardar('bingo-carton-' + sala, mio); hola();
     }
     if (m.fase === 'cuenta' && ultimaCuenta !== m.juego) { ultimaCuenta = m.juego; cuentaAtras(Date.now()+3000); }
@@ -2710,17 +2737,23 @@ function jugador(){
   }
 
   function pintar(){
-    $('carton').replaceChildren(...mio.filas.flat().map(n => {
-      const e = document.createElement(n ? 'button' : 'div');
-      e.className = 'c' + (n ? (mio.marcas.includes(n) ? ' m' : '') : ' v');
-      if (n) { e.textContent = n; e.onclick = () => marcar(n, e); }
-      return e;
+    $('cartones').className = mio.cartones.length === 2 ? 'dos' : '';
+    $('cartones').replaceChildren(...mio.cartones.map(k => {
+      const d = document.createElement('div'); d.className = 'carton';
+      d.append(...k.filas.flat().map(n => {
+        const e = document.createElement(n ? 'button' : 'div');
+        e.className = 'c' + (n ? (k.marcas.includes(n) ? ' m' : '') : ' v');
+        if (n) { e.textContent = n; e.onclick = () => marcar(k, n, e); }
+        return e;
+      }));
+      return d;
     }));
-    $('marcados').textContent = mio.marcas.length;
-    const marcada = f => f.every(n => mio.marcas.includes(n));
+    $('marcados').textContent = mio.cartones.map(k => k.marcas.length + '/15').join(' · ');
+    [...$('cuantos').options].forEach(o => o.textContent = o.value + (estado.precio ? ' (' + euros(estado.precio * o.value) + ')' : ''));
+    $('cuantos').value = mio.cartones.length; $('cuantos').disabled = estado.fase !== 'espera';
     const jugando = estado.fase === 'jugando';
-    $('bLinea').disabled = !(jugando && !estado.linea.length && filas().some(marcada));
-    $('bBingo').disabled = !(jugando && filas().every(marcada));
+    $('bLinea').disabled = !(jugando && !estado.linea.length && conLinea());
+    $('bBingo').disabled = !(jugando && conBingo());
     $('estado').textContent =
       estado.bingo.length ? '🏆 ¡BINGO de ' + estado.bingo[0] + '!' :
       estado.fase === 'espera' ? 'Esperando a que empiece la partida…' :
@@ -2728,18 +2761,18 @@ function jugador(){
       '¡A jugar! Marca los números cuando salgan';
   }
 
-  function marcar(n, e){
+  function marcar(k, n, e){
     if (!estado.sacados.includes(n)) {   // no se puede marcar un número que no ha salido
       e.classList.remove('no'); void e.offsetWidth; e.classList.add('no'); return;
     }
-    if (!mio.marcas.includes(n)) { mio.marcas.push(n); navigator.vibrate?.(40); }
+    if (!k.marcas.includes(n)) { k.marcas.push(n); navigator.vibrate?.(40); }
     guardar('bingo-carton-' + sala, mio);
     pintar(); hola();
   }
 
-  const cantar = tipo => cli.publish(base+'canto', JSON.stringify({id:yo.id, nombre:yo.nombre, juego:mio.juego, tipo, filas:filas()}), {qos:1});
-  $('bLinea').onclick = () => cantar('linea');
-  $('bBingo').onclick = () => cantar('bingo');
+  const cantar = (tipo, k) => k && cli.publish(base+'canto', JSON.stringify({id:yo.id, nombre:yo.nombre, juego:mio.juego, c:mio.cartones.length, tipo, filas:filas(k)}), {qos:1});
+  $('bLinea').onclick = () => cantar('linea', conLinea());
+  $('bBingo').onclick = () => cantar('bingo', conBingo());
 }
 
 sala ? jugador() : presentador();

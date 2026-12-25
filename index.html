@@ -71,6 +71,26 @@ button.c.no{animation:no .35s}
 @media(orientation:portrait){.c{aspect-ratio:3/5.5}}
 .dos .c{aspect-ratio:3/3.6}
 #player .ctrl button{flex:1}
+/* Presentador navideño */
+body.navidad{--panel:#0f4a30;--mut:#b9d6c5;--acc:#ffd166;--ok:#7be0a3;background:radial-gradient(circle at 60% 0,#1c6b45 0,#0b3a25 45%,#062417 100%) fixed}
+.navidad h1{font:italic 700 2.1rem Georgia,serif;color:#ffe08a;text-shadow:0 2px 6px rgba(0,0,0,.5)}
+.navidad #host{position:relative;z-index:1}
+.navidad .panel{border:8px solid transparent;border-radius:18px;background:linear-gradient(var(--panel),var(--panel)) padding-box,repeating-linear-gradient(45deg,#fff 0 12px,#d62839 12px 24px) border-box;box-shadow:0 6px 20px rgba(0,0,0,.45)}
+.navidad #cuentas td,.navidad #deudas li{border-color:#2c6e4e}
+.navidad #cuentas .paga{color:#ffb3b9}
+.navidad button.sec,.navidad select{background:#0f4a30;border-color:#4d8f6e}
+.navidad .ctrl button:not(.sec){background:#d62839;color:#fff;box-shadow:0 0 0 2px #ffd166}
+.navidad #aviso{color:#ffe08a;font-size:1.6rem}
+.navidad #bola{position:relative;margin-top:26px;background:radial-gradient(circle at 35% 28%,#ff8c96 0,#d62839 40%,#8f1022 100%);box-shadow:0 0 0 4px #ffd166,0 10px 30px rgba(0,0,0,.5)}
+.navidad #bola::before{content:'';position:absolute;top:-22px;left:50%;width:46px;height:22px;margin-left:-23px;border-radius:6px 6px 0 0;background:linear-gradient(90deg,#c99a2e,#ffe08a,#c99a2e)}
+.navidad #bola span{background:#fffaf0;color:#7a0f1f}
+.navidad #tablero div{background:rgba(255,255,255,.1);color:#9cc4ae}
+.navidad #tablero div.s{color:#fff;background:radial-gradient(circle at 35% 25%,#f0606d 0,#c81e32 50%,#8f1022 100%);box-shadow:0 0 0 2px #ffd166}
+.navidad #tablero div.s:nth-child(even){background:radial-gradient(circle at 35% 25%,#3fae6f 0,#16803f 50%,#07421f 100%)}
+#nieve{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+#nieve i{position:absolute;top:-30px;color:#fff;font-style:normal;animation:nieve linear infinite}
+@keyframes nieve{to{transform:translate(40px,calc(100vh + 60px)) rotate(180deg)}}
+@media(prefers-reduced-motion:reduce){#nieve{display:none}}
 #cuenta{position:fixed;inset:0;background:rgba(20,33,61,.94);display:flex;align-items:center;justify-content:center;font-size:35vmin;font-weight:900;color:var(--acc);z-index:9}
 </style>
 </head>
@@ -78,7 +98,7 @@ button.c.no{animation:no .35s}
 <div id="red">Conectando…</div>
 
 <main id="host" hidden>
-  <h1>🎱 Bingo — Presentador</h1>
+  <h1>🎄 Bingo de Navidad 🎄</h1>
   <div id="aviso"></div>
   <div class="cols">
     <aside class="panel">
@@ -2495,6 +2515,14 @@ function cuentaAtras(hasta){
 /* ───────── PRESENTADOR ───────── */
 function presentador(){
   $('host').hidden = false;
+  document.body.classList.add('navidad');
+  const nieve = document.createElement('div'); nieve.id = 'nieve'; nieve.setAttribute('aria-hidden', 'true');
+  for (let i=0; i<28; i++) {
+    const c = document.createElement('i'), dura = 9 + azar(10);
+    c.textContent = '❄'; c.style.cssText = `left:${azar(100)}%;font-size:${10+azar(16)}px;opacity:${(3+azar(5))/10};animation-duration:${dura}s;animation-delay:-${azar(dura)}s`;
+    nieve.append(c);
+  }
+  document.body.prepend(nieve);
   let g = leer('bingo-host');
   const VERSION = 2;  // al subirla se borran partidas y cuentas guardadas (la sala y el QR se mantienen)
   const nuevaRonda = () => ({v:VERSION, juego:codigo(6), fase:'espera', sacados:[], linea:[], bingo:[], pagan:{}, lineaId:'', bingoId:''});

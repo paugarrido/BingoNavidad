@@ -82,6 +82,10 @@ button.c.no{animation:no .35s}
 @media(orientation:portrait){.c{aspect-ratio:3/5.5}}
 .dos .c{aspect-ratio:3/3.6}
 #player .ctrl button{flex:1}
+#dinero{margin-top:14px;padding:12px;border-radius:14px;background:var(--panel)}
+#dinero .neto{font-size:1.5rem;font-weight:800}
+#dinero .debe{color:#ff9aa2}#dinero .cobra{color:#7be0a3}
+#dinero p{margin-top:4px}#dinero small{color:var(--mut)}
 /* Presentador navideño */
 body.navidad{--panel:#0f4a30;--mut:#b9d6c5;--acc:#ffd166;--ok:#7be0a3;background:radial-gradient(circle at 60% 0,#1c6b45 0,#0b3a25 45%,#062417 100%) fixed}
 .navidad h1{font:italic 700 2.1rem Georgia,serif;color:#ffe08a;text-shadow:0 2px 6px rgba(0,0,0,.5)}
@@ -169,6 +173,7 @@ body.navidad{--panel:#0f4a30;--mut:#b9d6c5;--acc:#ffd166;--ok:#7be0a3;background
       <button id="bLinea" disabled>¡Línea!</button>
       <button id="bBingo" disabled>¡BINGO!</button>
     </div>
+    <div id="dinero" hidden></div>
   </div>
 </main>
 <div id="cuenta" hidden></div>
@@ -2571,9 +2576,9 @@ function presentador(){
   // Estilo Tricount: el que más debe paga al que más tiene que recibir, hasta saldar todo.
   function pagos(){
     const deben = [], reciben = [];
-    for (const c of Object.values(totales(true))) {
+    for (const [id,c] of Object.entries(totales(true))) {
       const neto = c.gana - c.gasta;
-      if (neto) (neto < 0 ? deben : reciben).push({nombre:c.nombre, queda:Math.abs(neto)});
+      if (neto) (neto < 0 ? deben : reciben).push({id, nombre:c.nombre, queda:Math.abs(neto)});
     }
     const lista = [], mayor = (a,b) => b.queda - a.queda;
     while (deben.length && reciben.length) {
@@ -2581,7 +2586,7 @@ function presentador(){
       const d = deben[0];
       const r = reciben.find(x => x.queda === d.queda) || reciben[0];  // si cuadra exacto, un solo pago
       const importe = Math.min(d.queda, r.queda);
-      lista.push({de:d.nombre, a:r.nombre, importe});
+      lista.push({de:d.nombre, a:r.nombre, deId:d.id, aId:r.id, importe});
       d.queda -= importe; r.queda -= importe;
       if (!d.queda) deben.shift();
       if (!r.queda) reciben.splice(reciben.indexOf(r), 1);
@@ -2631,7 +2636,8 @@ function presentador(){
     guardar('bingo-host', g);
     if (!cli) return;
     const {sala, cuentas, pagan, lineaId, bingoId, ...estado} = g;
-    cli.publish(base+'estado', JSON.stringify({...estado, t:Date.now()}), {retain:true, qos:1});
+    const saldos = Object.fromEntries(Object.entries(totales()).map(([id,c]) => [id, [c.gasta, c.gana]]));
+    cli.publish(base+'estado', JSON.stringify({...estado, saldos, pagos:pagos(), t:Date.now()}), {retain:true, qos:1});
   }
 
   function canto(m){
@@ -2711,7 +2717,7 @@ function presentador(){
   $('precio').onchange = () => { if (enJuego()) return pintar(); g.precio = Number($('precio').value); publicar(); pintar(); };
   $('bCero').onclick = () => {
     if (!confirm('¿Borrar lo gastado y ganado por todos?')) return;
-    g.cuentas = {}; guardar('bingo-host', g); pintar();
+    g.cuentas = {}; publicar(); pintar();
   };
   document.addEventListener('keydown', e => {
     if (e.code === 'Space' && !/INPUT|SELECT|BUTTON/.test(e.target.tagName)) { e.preventDefault(); sacar(); }
@@ -2863,6 +2869,7 @@ function jugador(){
       }
       return d;
     }));
+    pintarDinero();
     $('marcados').textContent = mio.cartones.map(k => k.marcas.length + '/15').join(' · ');
     [...$('cuantos').options].forEach(o => o.textContent = o.value + (estado.precio ? ' (' + euros(estado.precio * o.value) + ')' : ''));
     $('cuantos').value = mio.cartones.length; $('cuantos').disabled = estado.fase !== 'espera';
@@ -2874,6 +2881,20 @@ function jugador(){
       estado.fase === 'espera' ? 'Elige tu cartón. La partida empezará pronto…' :
       estado.linea.length ? '✅ Línea de ' + estado.linea[0] + '. ¡A por el bingo!' :
       '¡A jugar! Marca los números cuando salgan';
+  }
+
+  function pintarDinero(){
+    if (!estado.saldos) { $('dinero').hidden = true; return; }
+    const [gasta, gana] = estado.saldos[yo.id] || [0, 0], neto = gana - gasta;
+    const linea = (tag, texto, clase='') => { const e = document.createElement(tag); e.textContent = texto; e.className = clase; return e; };
+    const enCurso = estado.fase === 'cuenta' || estado.fase === 'jugando';
+    const mios = (estado.pagos || []).filter(p => p.deId === yo.id || p.aId === yo.id);
+    $('dinero').hidden = false;
+    $('dinero').replaceChildren(
+      neto < 0 ? linea('div', 'Debes ' + euros(-neto), 'neto debe') : neto > 0 ? linea('div', 'Te deben ' + euros(neto), 'neto cobra') : linea('div', 'No debes nada', 'neto'),
+      linea('p', 'Gastado ' + euros(gasta) + ' · Ganado ' + euros(gana)),
+      ...(enCurso ? [linea('small', 'Incluye la partida en juego')] : mios.map(p => p.deId === yo.id
+        ? linea('p', 'Paga ' + euros(p.importe) + ' a ' + p.a, 'debe') : linea('p', p.de + ' te paga ' + euros(p.importe), 'cobra'))));
   }
 
   function marcar(k, n, e){

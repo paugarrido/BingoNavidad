@@ -72,7 +72,7 @@ button.c.no{animation:no .35s}
         <select id="vel" title="Velocidad del modo automático">
           <option value="4">cada 4 s</option><option value="6" selected>cada 6 s</option><option value="9">cada 9 s</option><option value="12">cada 12 s</option>
         </select>
-        <label><input type="checkbox" id="voz" checked> Voz</label>
+        <label><input type="checkbox" id="voz" checked> Voz <small id="quien"></small></label>
         <button id="bNueva" class="sec">Nueva partida</button>
       </div>
       <div id="tablero"></div>
@@ -2511,10 +2511,26 @@ function presentador(){
     publicar(); pintar();
   }
 
+  // Voz cubana (Belkys, incluida en Microsoft Edge); si no está, la femenina más cercana.
+  function elegirVoz(){
+    const voces = (window.speechSynthesis ? speechSynthesis.getVoices() : []).filter(v => /^es/i.test(v.lang));
+    const gustos = [/Belkys/i, /es[-_]CU/i, /es[-_](DO|PR).*(Ramona|Karina)/i, /Paulina/i, /es[-_]US/i, /es[-_]MX/i];
+    for (const r of gustos) { const v = voces.find(v => r.test(v.lang + ' ' + v.name)); if (v) return v; }
+    return voces[0] || null;
+  }
+  function pintarVoz(){
+    const v = elegirVoz();
+    $('quien').textContent = !v ? '' : /es[-_]CU/i.test(v.lang) ? '🇨🇺 cubana' : '(' + v.name + '; para la cubana, abre con Edge)';
+  }
+  if (window.speechSynthesis) { speechSynthesis.addEventListener?.('voiceschanged', pintarVoz); pintarVoz(); }
+
   function decir(texto){
     if (!$('voz').checked || !window.speechSynthesis) return;
     speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(texto); u.lang = 'es-ES'; u.rate = .9;
+    const u = new SpeechSynthesisUtterance(texto); u.rate = .9;
+    const v = elegirVoz();
+    if (v) u.voice = v;
+    u.lang = v ? v.lang : 'es-CU';
     speechSynthesis.speak(u);
   }
 

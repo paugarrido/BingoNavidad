@@ -62,21 +62,19 @@ input,select{font:inherit;border-radius:10px;border:1px solid #46598a;background
 #player{max-width:700px;margin:0 auto;text-align:center}
 #unirse input{width:100%;margin:10px 0;text-align:center}
 #estado{font-size:1.1rem;margin:8px 0;min-height:1.5em}
-.carton{--tela:#a3172b;display:grid;grid-template-columns:repeat(9,1fr);gap:3px;margin:12px 0;padding:8px;border-radius:16px;border:7px solid transparent;
-  background:linear-gradient(var(--tela),var(--tela)) padding-box,repeating-linear-gradient(45deg,#fff 0 10px,#d62839 10px 20px) border-box;box-shadow:0 4px 14px rgba(0,0,0,.4)}
-.carton+.carton{--tela:#0f5132;background:linear-gradient(var(--tela),var(--tela)) padding-box,repeating-linear-gradient(45deg,#fff 0 10px,#1b8a4b 10px 20px) border-box}
-.carton::before{content:'🎄 Feliz Navidad 🎄';grid-column:1/-1;color:#ffe08a;font:italic 700 1.15rem Georgia,serif;padding-bottom:3px}
-.c{position:relative;aspect-ratio:3/4.4;background:#fffaf0;border-radius:7px;border:0;padding:0;color:#7a0f1f;font-weight:800;font-size:clamp(1.05rem,5.6vw,2.2rem);display:flex;align-items:center;justify-content:center}
-.carton+.carton .c{color:#0b4528}
+.carton{--tela:var(--t1);--raya:var(--r1);--claro:var(--a1);--medio:var(--a2);--oscuro:var(--a3);display:grid;grid-template-columns:repeat(9,1fr);gap:3px;margin:12px 0;padding:8px;border-radius:16px;border:7px solid transparent;
+  background:linear-gradient(var(--tela),var(--tela)) padding-box,repeating-linear-gradient(45deg,#fff 0 10px,var(--raya) 10px 20px) border-box;box-shadow:0 4px 14px rgba(0,0,0,.4)}
+.carton+.carton{--tela:var(--t2);--raya:var(--r2);--claro:var(--b1);--medio:var(--b2);--oscuro:var(--b3)}
+.carton::before{content:var(--titulo);grid-column:1/-1;color:var(--acc);font:italic 700 1.15rem Georgia,serif;padding-bottom:3px}
+.c{position:relative;aspect-ratio:3/4.4;background:#fffaf0;border-radius:7px;border:0;padding:0;color:var(--oscuro);font-weight:800;font-size:clamp(1.05rem,5.6vw,2.2rem);display:flex;align-items:center;justify-content:center}
 .c.v{background:rgba(255,255,255,.13)}
-.c.v::before{content:'❄️';font-size:.7em;opacity:.75}
-.c.v:nth-of-type(3n)::before{content:'⭐'}
-.c.v:nth-of-type(4n)::before{content:'🎁'}
-/* Marcado: bola de Navidad */
-.carton button.c.m{color:#fff;background:radial-gradient(circle at 35% 28%,#ff8c96 0,#d62839 38%,#8f1022 100%);border-radius:50%;box-shadow:0 0 0 2px #ffd166}
-.carton+.carton button.c.m{background:radial-gradient(circle at 35% 28%,#7be0a3 0,#16803f 38%,#07421f 100%)}
-.c.m::before{content:'';position:absolute;top:-3px;width:28%;height:7px;border-radius:3px 3px 0 0;background:#ffd166}
-button.otro{grid-column:1/-1;margin-top:5px;padding:10px;background:#ffe08a;color:#7a0f1f}
+.c.v::before{content:var(--i1);font-size:.7em;opacity:.75}
+.c.v:nth-of-type(3n)::before{content:var(--i2)}
+.c.v:nth-of-type(4n)::before{content:var(--i3)}
+/* Número marcado: bola del color de la temática */
+.carton button.c.m{color:#fff;background:radial-gradient(circle at 35% 28%,var(--claro) 0,var(--medio) 38%,var(--oscuro) 100%);border-radius:50%;box-shadow:0 0 0 2px var(--acc)}
+.c.m::before{content:'';position:absolute;top:-3px;width:28%;height:7px;border-radius:3px 3px 0 0;background:var(--tapa)}
+button.otro{grid-column:1/-1;margin-top:5px;padding:10px;background:var(--acc);color:#1b1b1b}
 button.c.no{animation:no .35s}
 @keyframes no{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
 @media(orientation:portrait){.c{aspect-ratio:3/5.5}}
@@ -86,34 +84,38 @@ button.c.no{animation:no .35s}
 #dinero .neto{font-size:1.5rem;font-weight:800}
 #dinero .debe{color:#ff9aa2}#dinero .cobra{color:#7be0a3}
 #dinero p{margin-top:4px}#dinero small{color:var(--mut)}
-/* Presentador navideño */
-body.navidad{--panel:#0f4a30;--mut:#b9d6c5;--acc:#ffd166;--ok:#7be0a3;background:radial-gradient(circle at 60% 0,#1c6b45 0,#0b3a25 45%,#062417 100%) fixed}
-.navidad h1{font:italic 700 2.1rem Georgia,serif;color:#ffe08a;text-shadow:0 2px 6px rgba(0,0,0,.5)}
-.navidad #host{position:relative;z-index:1}
-.navidad .panel{border:8px solid transparent;border-radius:18px;background:linear-gradient(var(--panel),var(--panel)) padding-box,repeating-linear-gradient(45deg,#fff 0 12px,#d62839 12px 24px) border-box;box-shadow:0 6px 20px rgba(0,0,0,.45)}
-.navidad #cuentas td,.navidad #deudas li{border-color:#2c6e4e}
-.navidad #cuentas .paga{color:#ffb3b9}
-.navidad button.sec,.navidad select{background:#0f4a30;border-color:#4d8f6e}
-.navidad .ctrl button:not(.sec){background:#d62839;color:#fff;box-shadow:0 0 0 2px #ffd166}
-.navidad #aviso{color:#ffe08a;font-size:1.6rem}
-.navidad #bola{position:relative;margin-top:26px;background:radial-gradient(circle at 35% 28%,#ff8c96 0,#d62839 40%,#8f1022 100%);box-shadow:0 0 0 4px #ffd166,0 10px 30px rgba(0,0,0,.5)}
-.navidad #bola::before{content:'';position:absolute;top:-22px;left:50%;width:46px;height:22px;margin-left:-23px;border-radius:6px 6px 0 0;background:linear-gradient(90deg,#c99a2e,#ffe08a,#c99a2e)}
-.navidad #bola span{background:#fffaf0;color:#7a0f1f}
-.navidad #tablero div{background:rgba(255,255,255,.1);color:#9cc4ae}
-.navidad #tablero div.s{color:#fff;background:radial-gradient(circle at 35% 25%,#f0606d 0,#c81e32 50%,#8f1022 100%);box-shadow:0 0 0 2px #ffd166}
-.navidad #tablero div.s:nth-child(even){background:radial-gradient(circle at 35% 25%,#3fae6f 0,#16803f 50%,#07421f 100%)}
+/* Temáticas: los colores los pone aplicarTema() */
+body.tema{--ok:#7be0a3;background:radial-gradient(circle at 60% 0,var(--f1) 0,var(--f2) 45%,var(--f3) 100%) fixed}
+.tema h1{font:italic 700 1.7rem Georgia,serif;color:var(--acc);text-shadow:0 2px 6px rgba(0,0,0,.5)}
+.tema #host h1{font-size:2.1rem}
+.tema #host{position:relative;z-index:1}
+.tema #host .panel{border:8px solid transparent;border-radius:18px;background:linear-gradient(var(--panel),var(--panel)) padding-box,repeating-linear-gradient(45deg,#fff 0 12px,var(--r1) 12px 24px) border-box;box-shadow:0 6px 20px rgba(0,0,0,.45)}
+.tema #cuentas td,.tema #deudas li{border-color:rgba(255,255,255,.2)}
+.tema #cuentas .paga{color:#ffb3b9}
+.tema button.sec,.tema select,.tema input{background:var(--panel);border-color:rgba(255,255,255,.4)}
+.tema #host .ctrl button:not(.sec){background:var(--a2);color:#fff;box-shadow:0 0 0 2px var(--acc)}
+.tema #aviso{color:var(--acc);font-size:1.6rem}
+.tema #bola{position:relative;margin-top:26px;background:radial-gradient(circle at 35% 28%,var(--a1) 0,var(--a2) 40%,var(--a3) 100%);box-shadow:0 0 0 4px var(--acc),0 10px 30px rgba(0,0,0,.5)}
+.tema #bola::before{content:'';position:absolute;top:-22px;left:50%;width:46px;height:22px;margin-left:-23px;border-radius:6px 6px 0 0;background:var(--tapa)}
+.tema #bola span{background:#fffaf0;color:var(--a3)}
+.tema #tablero div{background:rgba(255,255,255,.1);color:var(--mut)}
+.tema #tablero div.s{color:#fff;background:radial-gradient(circle at 35% 25%,var(--a1) -30%,var(--a2) 50%,var(--a3) 100%);box-shadow:0 0 0 2px var(--acc)}
+.tema #tablero div.s:nth-child(even){background:radial-gradient(circle at 35% 25%,var(--b1) -30%,var(--b2) 50%,var(--b3) 100%)}
+#eligeTema{display:block;margin-bottom:14px;font-weight:700}
+#eligeTema select{width:100%;margin-top:4px}
+button.saldar{display:inline-block;margin-top:4px;padding:3px 10px;font-size:.8rem;border-radius:7px}
 #nieve{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:0}
 #nieve i{position:absolute;top:-30px;color:#fff;font-style:normal;animation:nieve linear infinite}
 @keyframes nieve{to{transform:translate(40px,calc(100vh + 60px)) rotate(180deg)}}
 @media(prefers-reduced-motion:reduce){#nieve{display:none}}
-#cuenta{position:fixed;inset:0;background:rgba(20,33,61,.94);display:flex;align-items:center;justify-content:center;font-size:35vmin;font-weight:900;color:var(--acc);z-index:9}
+#cuenta{position:fixed;inset:0;background:var(--f3,#14213d);display:flex;align-items:center;justify-content:center;font-size:35vmin;font-weight:900;color:var(--acc);z-index:9}
 </style>
 </head>
 <body>
 <div id="red">Conectando…</div>
 
 <main id="host" hidden>
-  <h1>🎄 Bingo de Navidad 🎄</h1>
+  <h1 id="titulo">Bingo</h1>
   <div id="aviso"></div>
   <div class="cols">
     <aside id="izq" class="panel">
@@ -147,6 +149,7 @@ body.navidad{--panel:#0f4a30;--mut:#b9d6c5;--acc:#ffd166;--ok:#7be0a3;background
       <div id="tablero"></div>
     </section>
     <aside id="der" class="panel">
+      <label id="eligeTema">🎨 Temática <select id="tema"></select></label>
       <div id="deudas">
         <h3>Quién paga a quién</h3>
         <small id="deudasNota"></small>
@@ -2521,6 +2524,36 @@ function conectar(url){
 const euros = c => (c/100).toFixed(2).replace('.', ',') + ' €';
 const cuantosOk = c => Number(c) === 2 ? 2 : 1;  // máximo 2 cartones por persona
 
+// a = color principal, b = segundo color (claro, medio, oscuro); f = fondo; t = tela de cada cartón; r = rayas; i = adornos de los huecos
+const ORO = 'linear-gradient(90deg,#c99a2e,#ffe08a,#c99a2e)';
+const TEMAS = {
+  navidad:  {n:'🎄 Navidad', h:'🎄 Bingo de Navidad 🎄', c:'🎄 Feliz Navidad 🎄', cae:'❄', i:['❄️','⭐','🎁'], f:['#1c6b45','#0b3a25','#062417'], panel:'#0f4a30', mut:'#b9d6c5', acc:'#ffe08a', a:['#ff8c96','#d62839','#7a0f1f'], b:['#7be0a3','#16803f','#07421f'], t:['#a3172b','#0f5132'], r:['#d62839','#1b8a4b'], tapa:ORO},
+  finano:   {n:'🥂 Fin de Año', h:'🥂 Bingo de Fin de Año 🥂', c:'🎆 Feliz Año Nuevo 🎆', cae:'✨', i:['🥂','🍇','🎆'], f:['#3a3358','#16132b','#08070f'], panel:'#241f3d', mut:'#c9c3de', acc:'#ffdf7e', a:['#ffe08a','#94690a','#4a3404'], b:['#b9b4d6','#59538a','#28244a'], t:['#1d1a33','#4a3a10'], r:['#c99a2e','#59538a'], tapa:'none'},
+  reyes:    {n:'👑 Día de Reyes', h:'👑 Bingo de Reyes 👑', c:'👑 Felices Reyes 👑', cae:'⭐', i:['⭐','🐪','🎁'], f:['#3b2a7a','#1d1450','#0d0829'], panel:'#2c1f66', mut:'#cbc1ee', acc:'#ffd966', a:['#d9a3ff','#8436b8','#451466'], b:['#8fc0ff','#2461b5','#0f2f66'], t:['#5a2183','#173f7d'], r:['#d4a017','#2f6fc4'], tapa:'none'},
+  carnaval: {n:'🎭 Carnaval', h:'🎭 Bingo de Carnaval 🎭', c:'🎭 ¡Viva el Carnaval! 🎭', cae:'🎊', i:['🎭','🎉','🎊'], f:['#7a1f7d','#3f0f52','#1c0628'], panel:'#5a1768', mut:'#e8c4ee', acc:'#ffe45c', a:['#ff9ad5','#c9187c','#6e0a42'], b:['#7ff0e6','#0b7d78','#044340'], t:['#9c1462','#075e5a'], r:['#ff7a00','#8a2be2'], tapa:'none'},
+  valentin: {n:'💘 San Valentín', h:'💘 Bingo de San Valentín 💘', c:'💘 Con mucho amor 💘', cae:'❤️', i:['💕','🌹','💌'], f:['#9c2450','#561029','#270612'], panel:'#701a3b', mut:'#f0c3d1', acc:'#ffd1dc', a:['#ff9db5','#cf1f4d','#730c28'], b:['#e2a8f0','#8c3a9e','#481754'], t:['#a5173f','#662674'], r:['#e63964','#a94fbd'], tapa:'none'},
+  pascua:   {n:'🐣 Pascua', h:'🐣 Bingo de Pascua 🐣', c:'🐣 Felices Pascuas 🐣', cae:'🌸', i:['🥚','🐰','🌷'], f:['#4d7a3a','#28491f','#12240d'], panel:'#274a1d', mut:'#d0e3c5', acc:'#fff0a3', a:['#e6b3f5','#8a43a5','#481d59'], b:['#9adcf5','#1f749b','#0b3c53'], t:['#6a3380','#185a78'], r:['#b56fd0','#3b9cc6'], tapa:'none'},
+  verano:   {n:'🏖️ Verano', h:'🏖️ Bingo de Verano 🏖️', c:'☀️ ¡Feliz verano! ☀️', cae:'🌊', i:['🐚','🍉','🌴'], f:['#0f7fa3','#07445e','#03212f'], panel:'#08455d', mut:'#bfe2ef', acc:'#ffe27a', a:['#ffbd8a','#c24a12','#6b2404'], b:['#86f0d6','#0c7a64','#054235'], t:['#a53e0e','#075a6b'], r:['#ff8c42','#19a98b'], tapa:'none'},
+  halloween:{n:'🎃 Halloween', h:'🎃 Bingo de Halloween 🎃', c:'🎃 Truco o trato 🎃', cae:'🦇', i:['🕸️','👻','🦇'], f:['#44215e','#1f0f2e','#0b0512'], panel:'#321947', mut:'#d3bfe3', acc:'#ffc46b', a:['#ffb057','#bd4f06','#5e2402'], b:['#c79af0','#6d33a3','#351354'], t:['#231030','#7a3205'], r:['#f07c12','#7b3fb5'], tapa:'none'},
+  cumple:   {n:'🎂 Cumpleaños', h:'🎂 Bingo de Cumpleaños 🎂', c:'🎂 ¡Feliz cumpleaños! 🎂', cae:'🎈', i:['🎈','🍰','🎁'], f:['#2f55a8','#182f66','#0a1633'], panel:'#22417f', mut:'#c4d2f0', acc:'#ffe27a', a:['#ff9ecb','#c72a72','#6d1039'], b:['#8fd0ff','#1f6fb0','#0c3860'], t:['#9e1f59','#175587'], r:['#ff5fa2','#3aa0e8'], tapa:'none'},
+  clasico:  {n:'🎱 Clásico', h:'🎱 Bingo en familia 🎱', c:'🎱 Bingo 🎱', cae:'', i:["''","''","''"], f:['#2a4278','#14213d','#0a1122'], panel:'#1f3057', mut:'#a9b6d3', acc:'#ffd28a', a:['#ff9aa2','#d12f3c','#6e1018'], b:['#8fb4ff','#2d5fb8','#12305f'], t:['#8f1d29','#1f4383'], r:['#e63946','#3f76d6'], tapa:'none'}
+};
+let temaPuesto = '';
+function aplicarTema(id){
+  if (!Object.hasOwn(TEMAS, id)) id = 'navidad';
+  if (id === temaPuesto) return;
+  temaPuesto = id;
+  const T = TEMAS[id], pon = (k,v) => document.body.style.setProperty('--' + k, v), texto = x => x === "''" ? x : '"' + x + '"';
+  ['f','a','b'].forEach(g => T[g].forEach((v,i) => pon(g + (i+1), v)));
+  ['t','r'].forEach(g => T[g].forEach((v,i) => pon(g + (i+1), v)));
+  T.i.forEach((v,i) => pon('i' + (i+1), texto(v)));
+  ['panel','mut','acc','tapa'].forEach(k => pon(k, T[k]));
+  pon('titulo', texto(T.c));
+  document.body.classList.add('tema');
+  $('titulo').textContent = T.h;
+  document.querySelectorAll('#nieve i').forEach(e => e.textContent = T.cae);
+}
+
 let cuentaTimer;
 function cuentaAtras(hasta){
   clearInterval(cuentaTimer);
@@ -2535,11 +2568,10 @@ function cuentaAtras(hasta){
 /* ───────── PRESENTADOR ───────── */
 function presentador(){
   $('host').hidden = false;
-  document.body.classList.add('navidad');
   const nieve = document.createElement('div'); nieve.id = 'nieve'; nieve.setAttribute('aria-hidden', 'true');
   for (let i=0; i<28; i++) {
     const c = document.createElement('i'), dura = 9 + azar(10);
-    c.textContent = '❄'; c.style.cssText = `left:${azar(100)}%;font-size:${10+azar(16)}px;opacity:${(3+azar(5))/10};animation-duration:${dura}s;animation-delay:-${azar(dura)}s`;
+    c.style.cssText = `left:${azar(100)}%;font-size:${10+azar(16)}px;opacity:${(3+azar(5))/10};animation-duration:${dura}s;animation-delay:-${azar(dura)}s`;
     nieve.append(c);
   }
   document.body.prepend(nieve);
@@ -2548,7 +2580,11 @@ function presentador(){
   const nuevaRonda = () => ({v:VERSION, juego:codigo(6), fase:'espera', sacados:[], linea:[], bingo:[], pagan:{}, lineaId:'', bingoId:''});
   if (!g || !g.sala) g = {sala:codigo(6), ...nuevaRonda()};
   if (g.v !== VERSION) g = {sala:g.sala, ...nuevaRonda()};
-  g.pagan ||= {}; g.cuentas ||= {}; g.precio ||= 50;
+  g.pagan ||= {}; g.cuentas ||= {}; g.precio ||= 50; g.tema ||= 'navidad';
+  aplicarTema(g.tema);
+  $('tema').append(...Object.entries(TEMAS).map(([id,T]) => new Option(T.n, id)));
+  $('tema').value = temaPuesto;
+  $('tema').onchange = () => { g.tema = $('tema').value; aplicarTema(g.tema); publicar(); if (cli) pintarQR(); };
   for (const id in g.pagan) if (typeof g.pagan[id] === 'string') g.pagan[id] = {nombre:g.pagan[id], c:1};
   if (g.fase === 'cuenta') g.fase = 'jugando';
   const jugadores = new Map();
@@ -2573,11 +2609,23 @@ function presentador(){
     return t;
   }
 
+  // Lo ya pagado o cobrado en mano va en 'ajuste': no cambia lo gastado ni lo ganado, solo lo pendiente.
+  const saldo = c => c.gana - c.gasta + (c.ajuste || 0);
+  function saldar(id){
+    if (g.fase === 'cuenta' || g.fase === 'jugando') return;
+    const suyos = pagos().filter(p => p.deId === id || p.aId === id);
+    if (!suyos.length || !confirm('¿Ya se ha pagado esto?\n\n' + suyos.map(p => p.de + ' paga ' + euros(p.importe) + ' a ' + p.a).join('\n'))) return;
+    const ajustar = (quien, nombre, c) => { const x = g.cuentas[quien] ||= {nombre, gasta:0, gana:0}; x.ajuste = (x.ajuste || 0) + c; };
+    for (const p of suyos) { ajustar(p.deId, p.de, p.importe); ajustar(p.aId, p.a, -p.importe); }
+    publicar(); pintar();
+  }
+  $('jugadores').onclick = e => { const b = e.target.closest('button.saldar'); if (b) saldar(b.dataset.id); };
+
   // Estilo Tricount: el que más debe paga al que más tiene que recibir, hasta saldar todo.
   function pagos(){
     const deben = [], reciben = [];
     for (const [id,c] of Object.entries(totales(true))) {
-      const neto = c.gana - c.gasta;
+      const neto = saldo(c);
       if (neto) (neto < 0 ? deben : reciben).push({id, nombre:c.nombre, queda:Math.abs(neto)});
     }
     const lista = [], mayor = (a,b) => b.queda - a.queda;
@@ -2623,20 +2671,25 @@ function presentador(){
       pintarJugadores();
       if (nuevo) publicar();
     });
+    pintarQR();
+    if (location.protocol === 'file:') $('aviso').textContent = '⚠️ Súbelo a GitHub Pages: desde un archivo local los móviles no pueden entrar.';
+    pintar();
+  }
+
+  // El QR lleva la temática para que el móvil ya la muestre al entrar; los QR anteriores siguen valiendo.
+  function pintarQR(){
     const u = new URL(location.href);
-    u.search = ''; u.hash = ''; u.searchParams.set('sala', g.sala); u.searchParams.set('b', broker);
+    u.search = ''; u.hash = ''; u.searchParams.set('sala', g.sala); u.searchParams.set('b', broker); u.searchParams.set('t', g.tema);
     const q = qrcode(0, 'M'); q.addData(u.href); q.make();
     $('qr').innerHTML = q.createSvgTag({cellSize:6, margin:0, scalable:true});
     $('enlace').href = u.href;
-    if (location.protocol === 'file:') $('aviso').textContent = '⚠️ Súbelo a GitHub Pages: desde un archivo local los móviles no pueden entrar.';
-    pintar();
   }
 
   function publicar(){
     guardar('bingo-host', g);
     if (!cli) return;
     const {sala, cuentas, pagan, lineaId, bingoId, ...estado} = g;
-    const saldos = Object.fromEntries(Object.entries(totales()).map(([id,c]) => [id, [c.gasta, c.gana]]));
+    const saldos = Object.fromEntries(Object.entries(totales()).map(([id,c]) => [id, [c.gasta, c.gana, c.ajuste || 0]]));
     cli.publish(base+'estado', JSON.stringify({...estado, saldos, pagos:pagos(), t:Date.now()}), {retain:true, qos:1});
   }
 
@@ -2712,7 +2765,7 @@ function presentador(){
   $('vel').onchange = () => { if (auto) { clearInterval(auto); auto = setInterval(sacar, $('vel').value*1000); } };
   $('bNueva').onclick = () => {
     if (g.fase === 'jugando' && !confirm('¿Anular esta partida y repartir cartones nuevos? No se cobrará ni se pagará nada de esta partida.')) return;
-    g = {sala:g.sala, precio:g.precio, cuentas:g.fase === 'fin' ? totales() : g.cuentas, ...nuevaRonda()}; contando = false; parar(); publicar(); pintar();
+    g = {sala:g.sala, precio:g.precio, tema:g.tema, cuentas:g.fase === 'fin' ? totales() : g.cuentas, ...nuevaRonda()}; contando = false; parar(); publicar(); pintar();
   };
   $('precio').onchange = () => { if (enJuego()) return pintar(); g.precio = Number($('precio').value); publicar(); pintar(); };
   $('bCero').onclick = () => {
@@ -2745,17 +2798,24 @@ function presentador(){
     const acabada = g.fase === 'fin';  // lo marcado (y el orden por marcados) solo se enseña al acabar
     $('cuentas').classList.toggle('sinmarca', !acabada);
     const n = id => jugadores.has(id) ? jugadores.get(id).n : -1;
-    $('jugadores').replaceChildren(...Object.entries(t).sort((a,b) => (acabada ? n(b[0])-n(a[0]) : 0) || a[1].nombre.localeCompare(b[1].nombre)).map(([id,c]) => {
+    const filas = Object.entries(t).sort((a,b) => (acabada ? n(b[0])-n(a[0]) : 0) || a[1].nombre.localeCompare(b[1].nombre)).map(([id,c]) => {
       const tr = document.createElement('tr');
-      const neto = c.gana - c.gasta, cartones = enJuego() ? g.pagan[id]?.c : jugadores.get(id)?.c;
+      const neto = saldo(c), cartones = enJuego() ? g.pagan[id]?.c : jugadores.get(id)?.c;
       const celda = (x, clase='') => { const td = document.createElement('td'); td.textContent = x; td.className = clase; tr.append(td); };
       celda(c.nombre + (cartones === 2 ? ' ×2' : ''));
       const m = document.createElement('small');
       m.className = 'marca'; m.textContent = ' ' + (n(id) < 0 ? '–' : n(id) + '/15') + ' '; tr.firstChild.append(m);
       celda(euros(c.gasta)); celda(euros(c.gana));
-      celda(neto < 0 ? 'paga ' + euros(-neto).replace(' ', '\u00a0') : neto > 0 ? 'cobra ' + euros(neto).replace(' ', '\u00a0') : euros(0), neto < 0 ? 'paga' : neto > 0 ? 'gana' : '');
+      celda(neto < 0 ? 'paga ' + euros(-neto).replace(' ', '\u00a0') : neto > 0 ? 'cobra ' + euros(neto).replace(' ', '\u00a0') : c.ajuste ? 'saldado ✓' : euros(0), neto < 0 ? 'paga' : neto > 0 ? 'gana' : '');
+      if (neto && g.fase !== 'cuenta' && g.fase !== 'jugando') {
+        const b = document.createElement('button');
+        b.className = 'sec saldar'; b.dataset.id = id; b.textContent = 'Saldar'; b.title = 'Marcar como pagado y dejar a 0';
+        tr.lastChild.append(' ', b);
+      }
       return tr;
-    }));
+    });
+    // Solo se redibuja si algo ha cambiado, para no perder clics en «Saldar»
+    if (filas.map(f => f.outerHTML).join('') !== $('jugadores').innerHTML) $('jugadores').replaceChildren(...filas);
     const b = document.createElement('b'); b.textContent = 'Bote ' + euros(bote());
     $('bote').replaceChildren(b, 'Línea ' + euros(premioLinea()) + ' · Bingo ' + euros(premioBingo()));
     pintarPagos();
@@ -2790,6 +2850,7 @@ function crearCarton(){
 
 function jugador(){
   $('player').hidden = false;
+  aplicarTema(params.get('t'));
   const base = 'bingo15/' + sala + '/';
   const broker = BROKERS[Number(params.get('b'))] || BROKERS[0];
   const yo = leer('bingo-yo') || {id:codigo(10), nombre:''};
@@ -2843,6 +2904,7 @@ function jugador(){
     if (estado && m.t < estado.t) return;
     const igual = estado && JSON.stringify({...estado, t:0}) === JSON.stringify({...m, t:0});
     estado = m;
+    if (m.tema) aplicarTema(m.tema);
     if (igual) return;  // reenvío sin novedades: no se redibuja para no estorbar los toques
     if (!mio || mio.juego !== m.juego) {
       mio = {juego:m.juego, cartones:Array.from({length:cuantosOk(yo.cartones)}, nuevoCarton)};
@@ -2885,13 +2947,13 @@ function jugador(){
 
   function pintarDinero(){
     if (!estado.saldos) { $('dinero').hidden = true; return; }
-    const [gasta, gana] = estado.saldos[yo.id] || [0, 0], neto = gana - gasta;
+    const [gasta, gana, ajuste = 0] = estado.saldos[yo.id] || [0, 0], neto = gana - gasta + ajuste;
     const linea = (tag, texto, clase='') => { const e = document.createElement(tag); e.textContent = texto; e.className = clase; return e; };
     const enCurso = estado.fase === 'cuenta' || estado.fase === 'jugando';
     const mios = (estado.pagos || []).filter(p => p.deId === yo.id || p.aId === yo.id);
     $('dinero').hidden = false;
     $('dinero').replaceChildren(
-      neto < 0 ? linea('div', 'Debes ' + euros(-neto), 'neto debe') : neto > 0 ? linea('div', 'Te deben ' + euros(neto), 'neto cobra') : linea('div', 'No debes nada', 'neto'),
+      neto < 0 ? linea('div', 'Debes ' + euros(-neto), 'neto debe') : neto > 0 ? linea('div', 'Te deben ' + euros(neto), 'neto cobra') : linea('div', ajuste ? 'Cuentas saldadas ✓' : 'No debes nada', 'neto'),
       linea('p', 'Gastado ' + euros(gasta) + ' · Ganado ' + euros(gana)),
       ...(enCurso ? [linea('small', 'Incluye la partida en juego')] : mios.map(p => p.deId === yo.id
         ? linea('p', 'Paga ' + euros(p.importe) + ' a ' + p.a, 'debe') : linea('p', p.de + ' te paga ' + euros(p.importe), 'cobra'))));

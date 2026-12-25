@@ -2465,15 +2465,17 @@ function cuentaAtras(hasta){
 function presentador(){
   $('host').hidden = false;
   let g = leer('bingo-host');
-  const nuevaRonda = () => ({juego:codigo(6), fase:'espera', sacados:[], linea:[], bingo:[], pagan:{}, lineaId:'', bingoId:''});
+  const VERSION = 2;  // al subirla se borran partidas y cuentas guardadas (la sala y el QR se mantienen)
+  const nuevaRonda = () => ({v:VERSION, juego:codigo(6), fase:'espera', sacados:[], linea:[], bingo:[], pagan:{}, lineaId:'', bingoId:''});
   if (!g || !g.sala) g = {sala:codigo(6), ...nuevaRonda()};
+  if (g.v !== VERSION) g = {sala:g.sala, ...nuevaRonda()};
   g.pagan ||= {}; g.cuentas ||= {};
   if (g.fase === 'cuenta') g.fase = 'jugando';
   const jugadores = new Map();
   let cli, base, broker = null, auto = null, contando = false;
 
-  // Dinero, en céntimos: cada cartón cuesta 1 €; la línea se lleva el 30 % del bote y el bingo el 70 %.
-  const PRECIO = 100;
+  // Dinero, en céntimos: cada cartón cuesta 0,50 €; la línea se lleva el 30 % del bote y el bingo el 70 %.
+  const PRECIO = 50;
   const euros = c => (c/100).toFixed(2).replace('.', ',') + ' €';
   const enJuego = () => g.fase !== 'espera';
   const bote = () => PRECIO * (enJuego() ? Object.keys(g.pagan).length : jugadores.size);

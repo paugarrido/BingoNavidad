@@ -52,6 +52,8 @@ input,select{font:inherit;border-radius:10px;border:1px solid #46598a;background
 #dar input,#dar select{display:block;width:100%;margin-top:3px}
 #dar button{padding:9px;font-size:.9rem}
 #darNota{font-size:.85rem;color:var(--acc);overflow-wrap:anywhere}
+#probarVoz{width:100%;padding:8px;font-size:.85rem;margin-bottom:14px}
+#vozAviso{max-width:760px;margin:0 auto 10px;padding:10px 14px;border-radius:10px;background:#fff3cd;color:#5c3b00;font-weight:700;text-align:center}
 #bCero{margin-top:10px;width:100%;padding:8px;font-size:.85rem}
 #bola{--d:min(42vh,72vw,440px);width:var(--d);height:var(--d);border-radius:50%;margin:0 auto 10px;background:radial-gradient(circle at 35% 30%,#ffd27a,var(--acc) 60%,#c97a00);display:flex;align-items:center;justify-content:center;color:#14213d}
 #bola span{background:#fff;border-radius:50%;width:68%;height:68%;display:flex;align-items:center;justify-content:center;font-size:calc(var(--d)*.42);font-weight:900}
@@ -132,6 +134,7 @@ button.saldar{display:inline-block;margin-top:4px;padding:3px 10px;font-size:.8r
 <main id="host" hidden>
   <h1 id="titulo">Bingo</h1>
   <div id="aviso"></div>
+  <div id="vozAviso" role="alert" hidden>🔇 El navegador no consigue hablar. Ciérralo del todo (Cmd + Q) y vuelve a abrir esta página. Las cuentas no se pierden.</div>
   <div class="cols">
     <aside id="izq" class="panel">
       <div id="qr"></div>
@@ -190,6 +193,7 @@ button.saldar{display:inline-block;margin-top:4px;padding:3px 10px;font-size:.8r
     </section>
     <aside id="der" class="panel">
       <div id="menu"></div>
+      <button id="probarVoz" class="sec">🔊 Probar sonido</button>
       <label id="eligeTema">🎨 Temática <select id="tema"></select></label>
       <div id="deudas">
         <h3>Quién paga a quién</h3>
@@ -2905,15 +2909,47 @@ function presentador(){
   }
   if (window.speechSynthesis) { speechSynthesis.addEventListener?.('voiceschanged', pintarVoz); pintarVoz(); }
 
+  // Chrome a veces deja la voz atascada sin dar error. Se vigila que cada frase arranque; si no, se reintenta
+  // (la última vez con otra voz) y, si tampoco, suena un pitido y se avisa en pantalla.
+  let frase = 0, hablando = null;
   function decir(texto){
-    if (!$('voz').checked || !window.speechSynthesis) return;
-    speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(texto); u.rate = .9;
-    const v = elegirVoz();
-    if (v) u.voice = v;
-    u.lang = v ? v.lang : 'es-CU';
-    speechSynthesis.speak(u);
+    if (!$('voz').checked) return;
+    const n = ++frase;
+    if (!window.speechSynthesis) return sinVoz(texto);
+    const intento = k => {
+      if (n !== frase) return;
+      const s = speechSynthesis, ocupada = s.speaking || s.pending;
+      if (ocupada || k) s.cancel();
+      s.resume();
+      setTimeout(() => {
+        if (n !== frase) return;
+        const u = hablando = new SpeechSynthesisUtterance(texto), buena = elegirVoz();   // 'hablando' evita que Chrome la descarte a medias
+        const v = k < 2 ? buena : s.getVoices().find(x => /^es/i.test(x.lang) && x.localService && x !== buena) || null;
+        u.rate = .9; if (v) u.voice = v; u.lang = v ? v.lang : 'es-ES';
+        let hecho = false;
+        const falla = () => { if (hecho || n !== frase) return; hecho = true; clearTimeout(t); k < 2 ? intento(k+1) : sinVoz(texto); };
+        const t = setTimeout(falla, v && !v.localService ? 3500 : 1500);
+        u.onstart = u.onend = () => { hecho = true; clearTimeout(t); $('vozAviso').hidden = true; };
+        u.onerror = e => { if (e.error === 'interrupted' || e.error === 'canceled') { if (n !== frase) { hecho = true; clearTimeout(t); } } else falla(); };
+        s.speak(u);
+      }, ocupada || k ? 80 : 0);
+    };
+    intento(0);
   }
+  let audio;
+  function pitido(){
+    try {
+      audio ||= new AudioContext(); audio.resume();
+      [660, 880].forEach((f,i) => {
+        const o = audio.createOscillator(), v = audio.createGain(), t = audio.currentTime + i*.16;
+        o.frequency.value = f; v.gain.setValueAtTime(.25, t); v.gain.exponentialRampToValueAtTime(.001, t + .3);
+        o.connect(v).connect(audio.destination); o.start(t); o.stop(t + .3);
+      });
+    } catch {}
+  }
+  function sinVoz(){ pitido(); $('vozAviso').hidden = false; }
+  $('probarVoz').onclick = () => { $('voz').checked = true; decir('Probando, probando. El 22'); };
+  addEventListener('pagehide', () => window.speechSynthesis && speechSynthesis.cancel());   // recargar a media frase puede atascarla
 
   function sacar(){
     if (g.fase !== 'jugando' || contando || g.ventana || g.modo !== 'bingo') return;

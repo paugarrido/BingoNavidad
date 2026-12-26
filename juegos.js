@@ -40,8 +40,11 @@ function caballoSVG(c){
 
 /* ───────── CABALLOS: la rampa de feria ───────── */
 // Medidas en unidades del lienzo. La bola sube, frena y cae; entra en un agujero si pasa por él lo bastante despacio.
-const FERIA = {W:300, H:440, R:11, G:620, x0:150, y0:398, hoyos:[
-  {x:150,y:72,r:21,p:5,v:190}, {x:78,y:158,r:28,p:3,v:290}, {x:222,y:158,r:28,p:3,v:290}, {x:98,y:268,r:33,p:1,v:350}, {x:202,y:268,r:33,p:1,v:350}]};
+// Cada fila se balancea a su ritmo (m = cuánto, w = velocidad) y los valores van saltando de un agujero a otro.
+const FERIA = {W:300, H:440, R:11, G:620, x0:150, y0:398, valores:[5,3,3,1,-2], cambio:4500, sitios:[
+  {x:150,y:72,r:18,v:160,m:85,w:2.3}, {x:86,y:158,r:20,v:210,m:52,w:-1.8}, {x:214,y:158,r:20,v:210,m:52,w:-1.8}, {x:92,y:268,r:23,v:245,m:52,w:1.5}, {x:208,y:268,r:23,v:245,m:52,w:1.5}]};
+const barajar = l => { const a = [...l], b = []; while (a.length) b.push(a.splice(azar(a.length),1)[0]); return b; };
+const hoyosEn = (seg, valores) => FERIA.sitios.map((h,i) => ({...h, x:h.x + h.m*Math.sin(h.w*seg), p:valores[i]}));
 // Convierte el gesto (velocidad del dedo) en un tiro; muy flojo o hacia abajo no cuenta.
 function lanzar(vx, vy){
   const f = Math.hypot(vx, vy);
@@ -49,15 +52,15 @@ function lanzar(vx, vy){
   const v = 280 + 520*(1 - Math.exp(-f/1800)), a = Math.max(-.9, Math.min(.9, Math.atan2(vx, -vy)));
   return {x:FERIA.x0, y:FERIA.y0, vx:v*Math.sin(a), vy:-v*Math.cos(a)};
 }
-// Avanza la bola; devuelve null si sigue rodando, o los puntos (0 si vuelve abajo sin entrar).
-function pasoBola(b, dt){
+// Avanza la bola; devuelve null si sigue rodando, o los puntos (negativos en la trampa, 0 si vuelve abajo sin entrar).
+function pasoBola(b, dt, hoyos){
   const F = FERIA;
   b.vy += F.G*dt; b.x += b.vx*dt; b.y += b.vy*dt;
   if (b.x < F.R) { b.x = F.R; b.vx = Math.abs(b.vx)*.7; }
   if (b.x > F.W-F.R) { b.x = F.W-F.R; b.vx = -Math.abs(b.vx)*.7; }
   if (b.y < F.R) { b.y = F.R; b.vy = Math.abs(b.vy)*.5; }
   const v = Math.hypot(b.vx, b.vy);
-  for (const h of F.hoyos) if (v < h.v && Math.hypot(b.x-h.x, b.y-h.y) < h.r) { b.hoyo = h; return h.p; }
+  for (const h of hoyos) if (v < h.v && Math.hypot(b.x-h.x, b.y-h.y) < h.r) { b.hoyo = h; return h.p; }
   return b.y > F.H + F.R ? 0 : null;
 }
 
@@ -76,7 +79,7 @@ function hostCaballos(api){
     const c = G();
     if (c.fase === 'fin') { api.g().carrera = nueva(c.apuesta, c.meta); api.publicar(); return api.pintar(); }
     if (c.fase !== 'espera' || jugadores.size < (c.apuesta ? 2 : 1)) return;
-    c.corr = Object.fromEntries([...jugadores].map(([id,j]) => [id, {nombre:j.nombre, p:0, cab:j.cab, nc:j.nc}]));
+    c.corr = Object.fromEntries([...jugadores].map(([id,j]) => [id, {nombre:j.nombre, p:0, n:0, cab:j.cab, nc:j.nc}]));
     c.fase = 'cuenta'; lider = '';
     api.publicar(); api.pintar(); cuentaAtras(Date.now() + 3000); api.decir('Caballos a la salida');
     setTimeout(() => { if (G() === c && c.fase === 'cuenta') { c.fase = 'corre'; api.publicar(); api.pintar(); api.decir('¡Y arrancan!'); } }, 3000);
@@ -87,9 +90,9 @@ function hostCaballos(api){
   };
 
   function accion(m){
-    const c = G(), yo = c.corr[m.id], p = Math.floor(Number(m.p));
-    if (m.tipo !== 'puntos' || c.fase !== 'corre' || m.c !== c.id || !yo || !(p > yo.p)) return;
-    yo.p = Math.min(p, c.meta);
+    const c = G(), yo = c.corr[m.id], p = Math.floor(Number(m.p)), n = Number(m.n);  // n = tiro: los puntos pueden bajar por la trampa
+    if (m.tipo !== 'puntos' || c.fase !== 'corre' || m.c !== c.id || !yo || !(n > (yo.n || 0)) || !Number.isFinite(p)) return;
+    yo.n = n; yo.p = Math.max(0, Math.min(p, c.meta));
     if (yo.p >= c.meta) {
       c.fase = 'fin'; c.gana = m.id;
       if (c.apuesta) api.cobrar(c.corr, c.apuesta, m.id);
@@ -113,7 +116,7 @@ function hostCaballos(api){
     $('bCarrera').textContent = c.fase === 'fin' ? 'Otra carrera' : '🏁 Empezar carrera'; $('bCarrera').disabled = espera && faltan;
     const g = c.corr[c.gana];
     $('lemaCarrera').textContent = c.fase === 'fin' && g ? '🏆 ¡Gana ' + g.nombre + (g.nc ? ' con ' + g.nc : '') + '!' + (c.apuesta ? ' Se lleva ' + euros(c.apuesta * lista.length) : '')
-      : espera ? (faltan ? (c.apuesta ? 'Hacen falta al menos 2 jugadores' : 'Esperando jugadores…') : 'Personalizad vuestro caballo en el móvil') : '¡Meted la bola en los agujeros!';
+      : espera ? (faltan ? (c.apuesta ? 'Hacen falta al menos 2 jugadores' : 'Esperando jugadores…') : 'Personalizad vuestro caballo en el móvil') : '¡Meted la bola… y cuidado con la trampa 💀!';
     for (const [id,e] of calles) if (!lista.some(x => x[0] === id)) { e.remove(); calles.delete(id); }
     $('pista').style.setProperty('--alto', `clamp(44px,calc((100vh - 270px)/${Math.max(lista.length,4)}),130px)`);
     lista.forEach(([id,j], i) => {
@@ -129,7 +132,7 @@ function hostCaballos(api){
     $('sinCaballos').hidden = lista.length > 0;
   }
   return {accion, pintar, ocupado:() => ['cuenta','corre'].includes(G().fase),
-    vista:() => { const c = G(); return {id:c.id, fase:c.fase, meta:c.meta, apuesta:c.apuesta, gana:c.gana, ganaNombre:c.corr[c.gana] ? c.corr[c.gana].nombre : '', p:Object.fromEntries(Object.entries(c.corr).map(([id,j]) => [id, j.p]))}; },
+    vista:() => { const c = G(); return {id:c.id, fase:c.fase, meta:c.meta, apuesta:c.apuesta, gana:c.gana, ganaNombre:c.corr[c.gana] ? c.corr[c.gana].nombre : '', p:Object.fromEntries(Object.entries(c.corr).map(([id,j]) => [id, j.p])), n:Object.fromEntries(Object.entries(c.corr).map(([id,j]) => [id, j.n || 0]))}; },
     bote:() => { const c = G(), n = c.fase === 'espera' ? jugadores.size : Object.keys(c.corr).length; return c.apuesta ? ['Bote ' + euros(c.apuesta*n), 'Todo para quien gane'] : ['Gratis', 'Esta carrera no mueve dinero']; }};
 }
 
@@ -138,7 +141,7 @@ function movilCaballos(api){
   const {yo} = api;
   if (!yo.caballo) yo.caballo = caballoAzar();
   yo.caballo = caballoOk(yo.caballo);
-  let mis = leer('feria') || {id:'', p:0}, c = null, bola = null, dedo = [], vivo = false, antes = 0, aviso = null, contada = '', colores = null;
+  let mis = leer('feria') || {id:'', p:0, n:0}, c = null, bola = null, dedo = [], vivo = false, antes = 0, aviso = null, contada = '', colores = null, valores = FERIA.valores, reloj = 0, toca = 0;
   const lienzo = $('feria'), cx = lienzo.getContext('2d');
   const cambiado = () => { guardar('bingo-yo', yo); api.holaPronto(); cuadra(); };
 
@@ -160,8 +163,8 @@ function movilCaballos(api){
   }
   cuadra();
 
-  const enviar = () => { if (c && mis.id === c.id && mis.p) api.enviar('accion', {tipo:'puntos', c:c.id, p:mis.p}); };
-  setInterval(() => { if (vivo && c.p[yo.id] < mis.p) enviar(); }, 1500);  // repite si el aviso se perdió
+  const enviar = () => { if (c && mis.id === c.id && mis.n) api.enviar('accion', {tipo:'puntos', c:c.id, p:mis.p, n:mis.n}); };
+  setInterval(() => { if (vivo && ((c.n || {})[yo.id] || 0) < mis.n) enviar(); }, 1500);  // repite si el aviso se perdió
 
   function pinta(){
     const F = FERIA, k = lienzo.width / F.W;
@@ -169,25 +172,29 @@ function movilCaballos(api){
     const fondo = cx.createLinearGradient(0,0,0,F.H); fondo.addColorStop(0, colores.a3); fondo.addColorStop(1, colores.a2);
     cx.fillStyle = fondo; cx.fillRect(0,0,F.W,F.H);
     cx.textAlign = 'center'; cx.textBaseline = 'middle';
-    for (const h of F.hoyos) {
-      cx.beginPath(); cx.arc(h.x,h.y,h.r+4,0,7); cx.fillStyle = colores.acc; cx.fill();
-      cx.beginPath(); cx.arc(h.x,h.y,h.r,0,7); cx.fillStyle = '#120c08'; cx.fill();
-      cx.fillStyle = '#fff'; cx.font = '800 17px system-ui'; cx.fillText('+' + h.p, h.x, h.y + h.r + 16);
+    const salta = !bola && toca - reloj < .9 && Math.floor(reloj*8) % 2;  // parpadea justo antes de cambiar los valores
+    for (const h of hoyosEn(reloj, valores)) {
+      const trampa = h.p < 0;
+      cx.beginPath(); cx.arc(h.x,h.y,h.r+4,0,7); cx.fillStyle = trampa ? '#ff2d2d' : h.p === 5 ? '#ffd700' : '#fff'; cx.fill();
+      cx.beginPath(); cx.arc(h.x,h.y,h.r,0,7); cx.fillStyle = trampa ? '#5a0000' : '#120c08'; cx.fill();
+      if (!salta) { cx.fillStyle = h.p === 5 ? '#ffd700' : '#fff'; cx.font = '900 ' + (h.p < 0 ? 15 : h.p === 5 ? 21 : 18) + 'px system-ui'; cx.fillText(trampa ? '💀' + h.p : '+' + h.p, h.x, h.y + 1); }
     }
     const b = bola || {x:F.x0, y:F.y0};
     if (!b.hoyo) { cx.beginPath(); cx.arc(b.x,b.y,F.R,0,7); const g = cx.createRadialGradient(b.x-4,b.y-4,1,b.x,b.y,F.R); g.addColorStop(0,'#fff'); g.addColorStop(1,'#c9c9d4'); cx.fillStyle = g; cx.fill(); }
     if (!bola) { cx.fillStyle = 'rgba(255,255,255,.85)'; cx.font = '700 14px system-ui'; cx.fillText('⬆ Desliza para lanzar', F.x0, F.y0 + 27); }
-    if (aviso) { cx.fillStyle = aviso.p ? colores.acc : '#fff'; cx.font = '900 40px system-ui'; cx.fillText(aviso.p ? '+' + aviso.p : '¡Uy!', F.W/2, 215); }
+    if (aviso) { cx.lineWidth = 7; cx.strokeStyle = 'rgba(0,0,0,.65)'; cx.fillStyle = aviso.p < 0 ? '#ff7b7b' : aviso.p ? '#ffe08a' : '#fff'; cx.font = '900 44px system-ui'; const t = aviso.p < 0 ? '💀 ' + aviso.p : aviso.p ? '+' + aviso.p : '¡Uy!'; cx.strokeText(t, F.W/2, 215); cx.fillText(t, F.W/2, 215); }
   }
   function cuadro(t){
     if (!vivo) return;
     let dt = Math.min((t - antes)/1000 || 0, .1); antes = t;
+    const ini = reloj, paso = dt; reloj += dt;
+    if (!bola && reloj > toca) { valores = barajar(FERIA.valores); toca = reloj + FERIA.cambio/1000; }  // nunca con la bola en el aire
     for (; bola && !bola.hoyo && !bola.fuera && dt > 0; dt -= 1/240) {
-      const r = pasoBola(bola, Math.min(dt, 1/240));
+      const r = pasoBola(bola, Math.min(dt, 1/240), hoyosEn(ini + paso - dt, valores));
       if (r === null) continue;
       if (!r) bola.fuera = true;
       aviso = {p:r}; setTimeout(() => { bola = null; aviso = null; }, r ? 450 : 200);
-      if (r) { mis.p += r; guardar('feria', mis); enviar(); navigator.vibrate?.(r*25); textos(); }
+      if (r) { mis.p = Math.max(0, mis.p + r); mis.n++; guardar('feria', mis); enviar(); navigator.vibrate?.(r < 0 ? [80,50,80] : r*25); textos(); }
       break;
     }
     pinta(); requestAnimationFrame(cuadro);
@@ -204,7 +211,7 @@ function movilCaballos(api){
   };
 
   function textos(){
-    const dentro = yo.id in c.p, mios = Math.max(mis.id === c.id ? mis.p : 0, c.p[yo.id] || 0);
+    const dentro = yo.id in c.p, mios = mis.id === c.id ? mis.p : 0;
     const puesto = 1 + Object.entries(c.p).filter(([id,p]) => id !== yo.id && (id === c.gana || p > mios)).length;
     $('marcha').textContent = c.fase === 'espera' ? 'Prepara tu caballo' + (c.apuesta ? ' · Apuesta ' + euros(c.apuesta) : '')
       : c.fase === 'fin' ? (c.gana === yo.id ? '🏆 ¡Has ganado!' + (c.apuesta ? ' ' + euros(c.apuesta*Object.keys(c.p).length) : '') : '🏁 Gana ' + c.ganaNombre + (dentro ? ' · Quedas ' + ORDINAL(puesto) : ''))
@@ -213,15 +220,15 @@ function movilCaballos(api){
   function parar(){ vivo = false; bola = null; }
   function recibir(estado){
     c = estado.carrera; if (!c) return parar();
-    if (mis.id !== c.id) { mis = {id:c.id, p:0}; guardar('feria', mis); }
-    if (c.p[yo.id] > mis.p) mis.p = c.p[yo.id];
+    if (mis.id !== c.id) { mis = {id:c.id, p:0, n:0}; guardar('feria', mis); }
+    if (((c.n || {})[yo.id] || 0) > (mis.n || 0)) { mis.p = c.p[yo.id]; mis.n = c.n[yo.id]; }
     if (c.fase === 'cuenta' && contada !== c.id) { contada = c.id; cuentaAtras(Date.now() + 3000); }
     const corre = c.fase === 'corre' && yo.id in c.p;
     $('cuadra').hidden = !(c.fase === 'espera' || c.fase === 'fin' || !(yo.id in c.p)); lienzo.hidden = !corre;
     if (corre && !vivo) {
       const s = getComputedStyle(document.body); colores = Object.fromEntries(['a2','a3','acc'].map(k => [k, s.getPropertyValue('--'+k).trim()]));
       lienzo.width = 300*Math.min(3, Math.ceil(devicePixelRatio || 1)); lienzo.height = lienzo.width*440/300;
-      vivo = true; bola = aviso = null; antes = performance.now(); requestAnimationFrame(cuadro);
+      vivo = true; bola = aviso = null; reloj = 0; valores = barajar(FERIA.valores); toca = FERIA.cambio/1000; antes = performance.now(); requestAnimationFrame(cuadro);
     } else if (!corre) parar();
     textos();
   }

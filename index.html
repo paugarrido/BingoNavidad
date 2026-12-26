@@ -2895,17 +2895,16 @@ function presentador(){
       : g.linea.length ? '✅ Línea de ' + nombres(g.linea) + ': ' + textoPremio(g.linea, premioLinea()) : '') + espera;
   }
 
-  // Voz cubana (Belkys, incluida en Microsoft Edge); si no está, la femenina más cercana.
+  // Voz de España: primero las más naturales; si no hay ninguna, cualquier otra en español.
   function elegirVoz(){
     const voces = (window.speechSynthesis ? speechSynthesis.getVoices() : []).filter(v => /^es/i.test(v.lang));
-    const gustos = [/Belkys/i, /es[-_]CU/i, /es[-_](DO|PR).*(Ramona|Karina)/i, /Paulina/i, /es[-_]US/i, /es[-_]MX/i];
+    const gustos = [/es[-_]ES.*Elvira/i, /es[-_]ES.*Natural/i, /es[-_]ES.*M[oó]nica.*(mejorada|enhanced|premium)/i, /es[-_]ES.*M[oó]nica/i, /es[-_]ES.*Google/i, /es[-_]ES/i];
     for (const r of gustos) { const v = voces.find(v => r.test(v.lang + ' ' + v.name)); if (v) return v; }
     return voces[0] || null;
   }
   function pintarVoz(){
     const v = elegirVoz();
-    $('quien').textContent = !v ? '' : /es[-_]CU/i.test(v.lang) ? '🇨🇺 cubana' : '(' + v.name + ')';
-    $('quien').title = 'La voz cubana solo está en Microsoft Edge';
+    $('quien').textContent = !v ? '' : '(' + (/es[-_]ES/i.test(v.lang) ? '🇪🇸 ' : '') + v.name.replace(/^Microsoft | Online.*$/g, '') + ')';
   }
   if (window.speechSynthesis) { speechSynthesis.addEventListener?.('voiceschanged', pintarVoz); pintarVoz(); }
 
@@ -2924,7 +2923,7 @@ function presentador(){
       setTimeout(() => {
         if (n !== frase) return;
         const u = hablando = new SpeechSynthesisUtterance(texto), buena = elegirVoz();   // 'hablando' evita que Chrome la descarte a medias
-        const v = k < 2 ? buena : s.getVoices().find(x => /^es/i.test(x.lang) && x.localService && x !== buena) || null;
+        const v = k < 2 ? buena : ['es[-_]ES', '^es'].map(l => s.getVoices().find(x => new RegExp(l, 'i').test(x.lang) && x.localService && x !== buena)).find(Boolean) || null;
         u.rate = .9; if (v) u.voice = v; u.lang = v ? v.lang : 'es-ES';
         let hecho = false;
         const falla = () => { if (hecho || n !== frase) return; hecho = true; clearTimeout(t); k < 2 ? intento(k+1) : sinVoz(texto); };

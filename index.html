@@ -117,6 +117,7 @@ button.saldar{display:inline-block;margin-top:4px;padding:3px 10px;font-size:.8r
 #estado:empty{display:none}
 #cuenta{position:fixed;inset:0;background:var(--f3,#14213d);display:flex;align-items:center;justify-content:center;font-size:35vmin;font-weight:900;color:var(--acc);z-index:9}
 </style>
+<link rel="stylesheet" href="juegos.css?v=1">
 </head>
 <body>
 <div id="red">Conectando…</div>
@@ -155,7 +156,33 @@ button.saldar{display:inline-block;margin-top:4px;padding:3px 10px;font-size:.8r
       </div>
       <div id="tablero"></div>
     </section>
+    <section id="zCaballos" class="zona" hidden>
+      <div class="ctrl">
+        <button id="bCarrera">🏁 Empezar carrera</button>
+        <button id="bAnular" class="sec" hidden>Anular carrera</button>
+        <label>Apuesta <select id="apuesta"><option value="0">Gratis</option><option value="10">0,10 €</option><option value="20">0,20 €</option><option value="50">0,50 €</option><option value="100">1 €</option><option value="200">2 €</option><option value="500">5 €</option></select></label>
+        <label>Distancia <select id="meta"><option value="15">Corta</option><option value="25">Normal</option><option value="40">Larga</option></select></label>
+      </div>
+      <div id="lemaCarrera" class="lema"></div>
+      <div id="pista"></div>
+      <div id="sinCaballos" class="vacio">🐎 Escanead el QR para entrar en la carrera</div>
+    </section>
+    <section id="zPinta" class="zona" hidden>
+      <div class="ctrl">
+        <button id="bPinta">🎨 Empezar</button>
+        <label>Tiempo <select id="segundos"><option value="60">60 s</option><option value="90">90 s</option><option value="120">120 s</option></select></label>
+        <label>Turnos por persona <select id="vueltas"><option>1</option><option>2</option><option>3</option></select></label>
+        <button id="bAcabarPinta" class="sec" hidden>Terminar juego</button>
+      </div>
+      <div class="lema"><span id="lemaPinta"></span> <span id="reloj" hidden></span></div>
+      <div id="pista2"></div>
+      <div id="pintaZona">
+        <canvas id="pizarra" class="lienzo"></canvas>
+        <div class="panel"><h3>Puntos</h3><ul id="puntosPinta"></ul><ul id="intentos"></ul></div>
+      </div>
+    </section>
     <aside id="der" class="panel">
+      <div id="menu"></div>
       <label id="eligeTema">🎨 Temática <select id="tema"></select></label>
       <div id="deudas">
         <h3>Quién paga a quién</h3>
@@ -168,7 +195,7 @@ button.saldar{display:inline-block;margin-top:4px;padding:3px 10px;font-size:.8r
 </main>
 
 <main id="player" hidden>
-  <h1>🎱 Tu cartón</h1>
+  <h1 id="tituloMovil">🎱 Tu cartón</h1>
   <form id="unirse" class="panel">
     <label for="nombre">¿Cómo te llamas?</label>
     <input id="nombre" maxlength="20" required autocomplete="off">
@@ -184,8 +211,34 @@ button.saldar{display:inline-block;margin-top:4px;padding:3px 10px;font-size:.8r
       <button id="bLinea" disabled>¡Línea!</button>
       <button id="bBingo" disabled>¡BINGO!</button>
     </div>
-    <div id="dinero" hidden></div>
   </div>
+  <div id="mCaballos" hidden>
+    <div id="marcha"></div>
+    <canvas id="feria" hidden></canvas>
+    <div id="cuadra">
+      <div id="miCaballo"></div>
+      <input id="nombreCaballo" maxlength="16" placeholder="Nombre de tu caballo" autocomplete="off">
+      <button id="caballoAzar" type="button" class="sec">🎲 Al azar</button>
+      <div id="opciones"></div>
+    </div>
+  </div>
+  <div id="mPinta" hidden>
+    <div><b id="turno"></b> <span id="relojMovil"></span></div>
+    <div id="pistaMovil" style="font:800 1.4rem ui-monospace,Menlo,monospace;letter-spacing:.1em;white-space:pre-wrap;margin:8px 0"></div>
+    <div id="lapiz" hidden>
+      <div id="palabra"></div>
+      <canvas id="papel" class="lienzo"></canvas>
+      <div id="tintas" class="util"></div>
+      <div id="grosores" class="util"></div>
+      <button id="otraPalabra" type="button" class="sec">Otra palabra</button>
+    </div>
+    <div id="adivina" hidden>
+      <form><input id="respuesta" maxlength="30" placeholder="Escribe qué es" autocomplete="off" autocapitalize="off" enterkeyhint="send"><button>Enviar</button></form>
+      <ul id="mios"></ul>
+    </div>
+    <ul id="puntosMovil"></ul>
+  </div>
+  <div id="dinero" hidden></div>
 </main>
 <div id="cuenta" hidden></div>
 
@@ -2507,6 +2560,7 @@ var qrcode = function() {
     return qrcode;
 }));
 </script>
+<script src="juegos.js?v=1"></script>
 <script>
 'use strict';
 const BROKERS = window.BINGO_BROKERS || [
@@ -2609,10 +2663,10 @@ function presentador(){
   aplicarTema(g.tema);
   $('tema').append(...Object.entries(TEMAS).map(([id,T]) => new Option(T.n, id)));
   $('tema').value = temaPuesto;
-  $('tema').onchange = () => { g.tema = $('tema').value; aplicarTema(g.tema); publicar(); if (cli) pintarQR(); };
+  $('tema').onchange = () => { g.tema = $('tema').value; aplicarTema(g.tema); publicar(); pintar(); if (cli) pintarQR(); };
   for (const id in g.pagan) if (typeof g.pagan[id] === 'string') g.pagan[id] = {nombre:g.pagan[id], c:1};
   if (g.fase === 'cuenta') g.fase = 'jugando';
-  const jugadores = new Map();
+  const jugadores = new Map(), juegos = {};
   let cli, base, broker = null, auto = null, contando = false;
 
   // Dinero, en céntimos: cada cartón cuesta g.precio; la línea se lleva el 30 % del bote y el bingo el 70 %.
@@ -2690,16 +2744,20 @@ function presentador(){
 
   function listo(){
     base = 'bingo15/' + g.sala + '/';
-    const alConectar = () => { cli.subscribe([base+'jugador/+', base+'canto'], {qos:1}); publicar(); };
+    const alConectar = () => { cli.subscribe([base+'jugador/+', base+'canto', base+'accion', base+'trazo'], {qos:1}); publicar(); };
     cli.on('connect', alConectar); alConectar();
     cli.on('message', (tema, b) => {
       const m = json(b);
       if (!m || !/^[A-Z0-9]{10}$/.test(m.id)) return;
       if (tema === base+'canto') return canto(m);
+      if (tema === base+'accion') return juegos[g.modo] && juegos[g.modo].accion(m);
+      if (tema === base+'trazo') return g.modo === 'pinta' && juegos.pinta.trazo(m);
       const nuevo = !jugadores.has(m.id);
-      jugadores.set(m.id, {nombre:String(m.nombre).slice(0,20), n:m.juego === g.juego ? Number(m.n)||0 : 0, c:cuantosOk(m.c), visto:Date.now()});
+      jugadores.set(m.id, {nombre:String(m.nombre).slice(0,20), n:m.juego === g.juego ? Number(m.n)||0 : 0, c:cuantosOk(m.c), cab:caballoOk(m.cab), nc:String(m.nc || '').slice(0,16), visto:Date.now()});
       if (m.juego === g.juego) apuntar(m.id, String(m.nombre).slice(0,20), cuantosOk(m.c));
       pintarJugadores();
+      if (g.modo === 'pinta') juegos.pinta.saludo(m);
+      if (juegos[g.modo]) juegos[g.modo].pintar();
       if (nuevo) publicar();
     });
     pintarQR();
@@ -2719,7 +2777,8 @@ function presentador(){
   function publicar(){
     guardar('bingo-host', g);
     if (!cli) return;
-    const {sala, cuentas, pagan, ventana, ...estado} = g;
+    const {sala, cuentas, pagan, ventana, carrera, pinta, ...estado} = g;
+    if (juegos[g.modo]) estado[g.modo === 'caballos' ? 'carrera' : 'pinta'] = juegos[g.modo].vista();
     const saldos = Object.fromEntries(Object.entries(totales()).map(([id,c]) => [id, [c.gasta, c.gana, c.ajuste || 0]]));
     cli.publish(base+'estado', JSON.stringify({...estado, ventana:ventana && ventana.tipo, saldos, pagos:pagos(), t:Date.now()}), {retain:true, qos:1});
   }
@@ -2768,6 +2827,7 @@ function presentador(){
 
   function pintarAviso(){
     const espera = g.ventana ? ' · ¿Alguien más? ' + Math.max(0, Math.ceil((g.ventana.hasta - Date.now())/1000)) + ' s' : '';
+    if (g.modo !== 'bingo') { $('aviso').textContent = ''; return; }
     $('aviso').textContent = (g.bingo.length ? '🏆 ¡BINGO de ' + nombres(g.bingo) + '! ' + textoPremio(g.bingo, premioBingo())
       : g.linea.length ? '✅ Línea de ' + nombres(g.linea) + ': ' + textoPremio(g.linea, premioLinea()) : '') + espera;
   }
@@ -2797,7 +2857,7 @@ function presentador(){
   }
 
   function sacar(){
-    if (g.fase !== 'jugando' || contando || g.ventana) return;
+    if (g.fase !== 'jugando' || contando || g.ventana || g.modo !== 'bingo') return;
     const quedan = [];
     for (let n=1; n<=90; n++) if (!g.sacados.includes(n)) quedan.push(n);
     if (!quedan.length) return parar();
@@ -2829,7 +2889,7 @@ function presentador(){
   $('bNueva').onclick = () => {
     if (g.ventana) return;
     if (g.fase === 'jugando' && !confirm('¿Anular esta partida y repartir cartones nuevos? No se cobrará ni se pagará nada de esta partida.')) return;
-    g = {sala:g.sala, precio:g.precio, tema:g.tema, cuentas:g.fase === 'fin' ? totales() : g.cuentas, ...nuevaRonda()}; contando = false; parar(); publicar(); pintar();
+    g = {sala:g.sala, precio:g.precio, tema:g.tema, modo:g.modo, carrera:g.carrera, pinta:g.pinta, cuentas:g.fase === 'fin' ? totales() : g.cuentas, ...nuevaRonda()}; contando = false; parar(); publicar(); pintar();
   };
   $('precio').onchange = () => { if (enJuego()) return pintar(); g.precio = Number($('precio').value); publicar(); pintar(); };
   $('bCero').onclick = () => {
@@ -2837,7 +2897,7 @@ function presentador(){
     g.cuentas = {}; publicar(); pintar();
   };
   document.addEventListener('keydown', e => {
-    if (e.code === 'Space' && !/INPUT|SELECT|BUTTON/.test(e.target.tagName)) { e.preventDefault(); sacar(); }
+    if (g.modo === 'bingo' && e.code === 'Space' && !/INPUT|SELECT|BUTTON/.test(e.target.tagName)) { e.preventDefault(); sacar(); }
   });
 
   for (let n=1; n<=90; n++) { const d = document.createElement('div'); d.textContent = n; $('tablero').append(d); }
@@ -2851,7 +2911,7 @@ function presentador(){
     $('precio').value = g.precio; $('precio').disabled = enJuego(); $('precio').parentElement.hidden = enJuego();
     $('bSacar').hidden = $('bAuto').hidden = g.fase !== 'jugando';
     $('bAuto').textContent = auto ? '⏸ Pausar' : 'Automático';
-    pintarAviso();
+    pintarAviso(); pintarModo();
     $('bSacar').disabled = $('bAuto').disabled = $('bNueva').disabled = !!g.ventana;
     pintarJugadores();
   }
@@ -2882,11 +2942,38 @@ function presentador(){
     // Solo se redibuja si algo ha cambiado, para no perder clics en «Saldar»
     if (filas.map(f => f.outerHTML).join('') !== $('jugadores').innerHTML) $('jugadores').replaceChildren(...filas);
     const b = document.createElement('b'); b.textContent = 'Bote ' + euros(bote());
-    $('bote').replaceChildren(b, 'Línea ' + euros(premioLinea()) + ' · Bingo ' + euros(premioBingo()));
+    let detalle = 'Línea ' + euros(premioLinea()) + ' · Bingo ' + euros(premioBingo());
+    if (juegos[g.modo]) [b.textContent, detalle] = juegos[g.modo].bote();
+    $('bote').replaceChildren(b, detalle);
     pintarPagos();
     $('bCero').hidden = enJuego() || !Object.keys(g.cuentas).length;
     $('njug').textContent = jugadores.size;
   }
+  // Otros juegos (juegos.js). Se cambia de juego solo cuando no hay nada en marcha.
+  g.modo ||= 'bingo';
+  let prontoTimer;
+  const publicarPronto = () => { prontoTimer ||= setTimeout(() => { prontoTimer = 0; publicar(); }, 500); };
+  const enviar = (tema, m) => { if (cli) cli.publish(base+tema, JSON.stringify(m), {qos:1}); };
+  function cobrar(corredores, apuesta, ganador){   // cada uno paga su apuesta y quien gana se lleva todo
+    const ids = Object.keys(corredores);
+    for (const id of ids) { const c = g.cuentas[id] ||= {gasta:0, gana:0}; c.nombre = corredores[id].nombre; c.gasta += apuesta; }
+    g.cuentas[ganador].gana += apuesta * ids.length;
+  }
+  const api = {g:() => g, jugadores, publicar, publicarPronto, pintar, decir, enviar, cobrar};
+  juegos.caballos = hostCaballos(api); juegos.pinta = hostPinta(api);
+  const ocupado = () => g.modo === 'bingo' ? g.fase === 'cuenta' || g.fase === 'jugando' : juegos[g.modo].ocupado();
+  $('menu').append(...Object.entries(JUEGOS).map(([id,n]) => {
+    const b = crea('button', n); b.dataset.modo = id;
+    b.onclick = () => { if (g.modo === id || ocupado()) return; g.modo = id; publicar(); pintar(); };
+    return b;
+  }));
+  function pintarModo(){
+    [['bingo','bolas'],['caballos','zCaballos'],['pinta','zPinta']].forEach(([m,z]) => $(z).hidden = g.modo !== m);
+    $('titulo').textContent = g.modo === 'bingo' ? TEMAS[temaPuesto].h : JUEGOS[g.modo];
+    [...$('menu').children].forEach(b => { b.classList.toggle('activo', b.dataset.modo === g.modo); b.disabled = b.dataset.modo !== g.modo && ocupado(); b.title = b.disabled ? 'Termina antes la partida en marcha' : ''; });
+    if (juegos[g.modo]) juegos[g.modo].pintar();
+  }
+
   setInterval(pintarJugadores, 5000);
   setInterval(() => { if (cli && cli.connected) publicar(); }, 5000);  // por si a algún móvil se le perdió un número
   pintar();
@@ -2919,7 +3006,8 @@ function jugador(){
   const base = 'bingo15/' + sala + '/';
   const broker = BROKERS[Number(params.get('b'))] || BROKERS[0];
   const yo = leer('bingo-yo') || {id:codigo(10), nombre:''};
-  let cli, estado = null, mio = leer('bingo-carton-' + sala), ultimaCuenta = '', bloqueo;
+  let cli, estado = null, mio = leer('bingo-carton-' + sala), ultimaCuenta = '', bloqueo, modo = 'bingo';
+  const juegos = {};
   if (mio && !mio.cartones) mio = {juego:mio.juego, cartones:[{filas:mio.filas, marcas:mio.marcas}]};
   const nuevoCarton = () => ({filas:crearCarton(), marcas:[]});
 
@@ -2932,11 +3020,11 @@ function jugador(){
     yo.nombre = $('nombre').value.trim();
     if (!yo.nombre) return;
     guardar('bingo-yo', yo);
-    $('unirse').hidden = true; $('juego').hidden = false;
+    $('unirse').hidden = true; mostrarModo('bingo');
     despierto();
     cli = conectar(broker);
-    cli.on('connect', () => { cli.subscribe(base+'estado', {qos:1}); hola(); });
-    cli.on('message', (_, b) => { const m = json(b); if (m && Array.isArray(m.sacados)) recibir(m); });
+    cli.on('connect', () => { cli.subscribe([base+'estado', base+'privado/'+yo.id], {qos:1}); hola(); });
+    cli.on('message', (tema, b) => { const m = json(b); if (m && tema === base+'privado/'+yo.id) { if (juegos[modo]) juegos[modo].privado(m); return; } if (m && Array.isArray(m.sacados)) recibir(m); });
     setInterval(hola, 5000);
   };
 
@@ -2949,6 +3037,7 @@ function jugador(){
   const conBingo = () => mio.cartones.find(k => filas(k).every(f => hecha(k, f)));
   const hola = () => {
     if (cli && cli.connected) cli.publish(base+'jugador/'+yo.id, JSON.stringify({id:yo.id, nombre:yo.nombre, juego:mio && mio.juego,
+      cab:yo.caballo, nc:yo.nc || '', ...(modo === 'pinta' ? juegos.pinta.extra() : {}),
       c:mio ? mio.cartones.length : cuantosOk(yo.cartones), n:mio ? Math.max(...mio.cartones.map(k => k.marcas.length)) : 0}));
   };
   function cambiar(k){
@@ -2959,6 +3048,16 @@ function jugador(){
 
   let holaTimer;
   const holaPronto = () => { clearTimeout(holaTimer); holaTimer = setTimeout(hola, 600); };  // agrupa toques seguidos
+  // Otros juegos (juegos.js): el móvil enseña el que diga la pantalla principal.
+  const enviar = (tema, m) => { if (cli) cli.publish(base+tema, JSON.stringify({id:yo.id, nombre:yo.nombre, ...m}), {qos:1}); };
+  const apiJuegos = {yo, enviar, hola, holaPronto};
+  juegos.caballos = movilCaballos(apiJuegos); juegos.pinta = movilPinta(apiJuegos);
+  function mostrarModo(m){
+    if (juegos[modo] && m !== modo) juegos[modo].parar();
+    modo = m;
+    $('juego').hidden = m !== 'bingo'; $('mCaballos').hidden = m !== 'caballos'; $('mPinta').hidden = m !== 'pinta';
+    $('tituloMovil').textContent = m === 'bingo' ? '🎱 Tu cartón' : JUEGOS[m];
+  }
   // Uno o dos cartones: solo se puede cambiar antes de que empiece la partida.
   $('cuantos').onchange = () => {
     if (!estado || estado.fase !== 'espera') return pintar();
@@ -2973,6 +3072,9 @@ function jugador(){
     const igual = estado && JSON.stringify({...estado, t:0}) === JSON.stringify({...m, t:0});
     estado = m;
     if (m.tema) aplicarTema(m.tema);
+    const m2 = Object.hasOwn(JUEGOS, m.modo) ? m.modo : 'bingo';
+    if (m2 !== modo) mostrarModo(m2);
+    if (juegos[modo]) juegos[modo].recibir(m);
     if (igual) return;  // reenvío sin novedades: no se redibuja para no estorbar los toques
     if (!mio || mio.juego !== m.juego) {
       mio = {juego:m.juego, cartones:Array.from({length:cuantosOk(yo.cartones)}, nuevoCarton)};

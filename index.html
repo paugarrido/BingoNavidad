@@ -45,6 +45,13 @@ input,select{font:inherit;border-radius:10px;border:1px solid #46598a;background
 #deudas li span{flex:1;overflow-wrap:anywhere}
 #deudas li b{color:var(--acc);white-space:nowrap}
 #deudas small{color:var(--mut)}
+#dar{margin-top:14px}
+#dar summary{cursor:pointer;font-weight:700;padding:8px 10px;border-radius:10px;border:1px solid rgba(255,255,255,.4);text-align:center;font-size:.85rem}
+#dar form{display:grid;gap:8px;margin-top:10px}
+#dar label{font-size:.85rem;font-weight:700}
+#dar input,#dar select{display:block;width:100%;margin-top:3px}
+#dar button{padding:9px;font-size:.9rem}
+#darNota{font-size:.85rem;color:var(--acc);overflow-wrap:anywhere}
 #bCero{margin-top:10px;width:100%;padding:8px;font-size:.85rem}
 #bola{--d:min(42vh,72vw,440px);width:var(--d);height:var(--d);border-radius:50%;margin:0 auto 10px;background:radial-gradient(circle at 35% 30%,#ffd27a,var(--acc) 60%,#c97a00);display:flex;align-items:center;justify-content:center;color:#14213d}
 #bola span{background:#fff;border-radius:50%;width:68%;height:68%;display:flex;align-items:center;justify-content:center;font-size:calc(var(--d)*.42);font-weight:900}
@@ -189,6 +196,17 @@ button.saldar{display:inline-block;margin-top:4px;padding:3px 10px;font-size:.8r
         <small id="deudasNota"></small>
         <ul id="pagos"></ul>
       </div>
+      <details id="dar">
+        <summary>💶 Dar dinero ganado</summary>
+        <form>
+          <label>Para <select id="darA" required></select></label>
+          <label>Importe (€) <input id="darCuanto" inputmode="decimal" placeholder="0,00" autocomplete="off" required></label>
+          <label>Lo paga <select id="darDe"></select></label>
+          <button>Dar</button>
+          <button id="darDeshacer" type="button" class="sec" hidden></button>
+          <div id="darNota" role="status"></div>
+        </form>
+      </details>
       <button id="bCero" class="sec" hidden>Poner cuentas a cero</button>
     </aside>
   </div>
@@ -2706,6 +2724,47 @@ function presentador(){
   }
   $('jugadores').onclick = e => { const b = e.target.closest('button.saldar'); if (b) saldar(b.dataset.id); };
 
+  // Dinero a mano. Quien recibe suma en «gana» y quien paga en «gasta», así las cuentas siguen cuadrando.
+  const mover = (partes, signo) => partes.forEach(([id, nombre, gasta, gana, ajuste]) => {
+    const c = g.cuentas[id] ||= {nombre, gasta:0, gana:0};
+    c.gasta += signo*gasta; c.gana += signo*gana; if (ajuste) c.ajuste = (c.ajuste || 0) + signo*ajuste;
+  });
+  $('dar').querySelector('form').onsubmit = e => {
+    e.preventDefault();
+    const nota = t => { $('darNota').textContent = t; }, gente = personas(), a = $('darA').value, de = $('darDe').value;
+    const t = $('darCuanto').value.trim().replace('€', '').trim().replace(',', '.'), c = Math.round(Number(t)*100);
+    if (!/^\d+(\.\d{1,2})?$/.test(t) || c < 1 || c > 100000) return nota('Escribe un importe entre 0,01 y 1000 €');
+    if (!gente[a]) return nota('Elige a quién');
+    const otros = Object.keys(gente).filter(id => id !== a), pagan = de === 'todos' ? otros : de === 'nadie' ? [] : otros.filter(id => id === de);
+    if (de !== 'nadie' && !pagan.length) return nota(de === a ? 'No puede pagarse a sí mismo' : 'No hay nadie más que pueda pagarlo');
+    const partes = [[a, gente[a], 0, c, de === 'nadie' ? -c : 0], ...repartir(c, pagan.length).map((x,i) => [pagan[i], gente[pagan[i]], x, 0, 0])];
+    mover(partes, 1); g.aMano = {partes, texto:euros(c) + ' a ' + gente[a]};
+    $('darCuanto').value = ''; nota('✓ ' + euros(c) + ' para ' + gente[a]);
+    publicar(); pintar();
+  };
+  $('darDeshacer').onclick = () => {
+    if (!g.aMano) return;
+    mover(g.aMano.partes, -1); $('darNota').textContent = 'Deshecho: ' + g.aMano.texto; g.aMano = null; publicar(); pintar();
+  };
+  const personas = () => {
+    const p = {};
+    for (const [id,c] of Object.entries(totales())) p[id] = c.nombre;
+    for (const [id,j] of jugadores) p[id] = j.nombre;
+    return p;
+  };
+  let darClave = '';
+  function pintarDar(){
+    $('darDeshacer').hidden = !g.aMano; if (g.aMano) $('darDeshacer').textContent = 'Deshacer: ' + g.aMano.texto;
+    const lista = Object.entries(personas()).sort((x,y) => x[1].localeCompare(y[1])), clave = JSON.stringify(lista);
+    if (clave === darClave) return;   // no se rehace si no cambia, para no perder lo elegido
+    darClave = clave;
+    const a = $('darA').value, de = $('darDe').value, opciones = () => lista.map(([id,n]) => new Option(n, id));
+    $('darA').replaceChildren(...opciones());
+    $('darDe').replaceChildren(new Option('Los demás, a partes iguales', 'todos'), new Option('Nadie: ya se le ha dado', 'nadie'), ...opciones());
+    if (lista.some(x => x[0] === a)) $('darA').value = a;
+    $('darDe').value = de === 'nadie' || lista.some(x => x[0] === de) ? de : 'todos';
+  }
+
   // Estilo Tricount: el que más debe paga al que más tiene que recibir, hasta saldar todo.
   function pagos(){
     const deben = [], reciben = [];
@@ -2777,7 +2836,7 @@ function presentador(){
   function publicar(){
     guardar('bingo-host', g);
     if (!cli) return;
-    const {sala, cuentas, pagan, ventana, carrera, pinta, ...estado} = g;
+    const {sala, cuentas, pagan, ventana, carrera, pinta, aMano, ...estado} = g;
     if (juegos[g.modo]) estado[g.modo === 'caballos' ? 'carrera' : 'pinta'] = juegos[g.modo].vista();
     const saldos = Object.fromEntries(Object.entries(totales()).map(([id,c]) => [id, [c.gasta, c.gana, c.ajuste || 0]]));
     cli.publish(base+'estado', JSON.stringify({...estado, ventana:ventana && ventana.tipo, saldos, pagos:pagos(), t:Date.now()}), {retain:true, qos:1});
@@ -2889,15 +2948,15 @@ function presentador(){
   $('bNueva').onclick = () => {
     if (g.ventana) return;
     if (g.fase === 'jugando' && !confirm('¿Anular esta partida y repartir cartones nuevos? No se cobrará ni se pagará nada de esta partida.')) return;
-    g = {sala:g.sala, precio:g.precio, tema:g.tema, modo:g.modo, carrera:g.carrera, pinta:g.pinta, cuentas:g.fase === 'fin' ? totales() : g.cuentas, ...nuevaRonda()}; contando = false; parar(); publicar(); pintar();
+    g = {sala:g.sala, precio:g.precio, tema:g.tema, modo:g.modo, carrera:g.carrera, pinta:g.pinta, aMano:g.aMano, cuentas:g.fase === 'fin' ? totales() : g.cuentas, ...nuevaRonda()}; contando = false; parar(); publicar(); pintar();
   };
   $('precio').onchange = () => { if (enJuego()) return pintar(); g.precio = Number($('precio').value); publicar(); pintar(); };
   $('bCero').onclick = () => {
     if (!confirm('¿Borrar lo gastado y ganado por todos?')) return;
-    g.cuentas = {}; publicar(); pintar();
+    g.cuentas = {}; g.aMano = null; publicar(); pintar();
   };
   document.addEventListener('keydown', e => {
-    if (g.modo === 'bingo' && e.code === 'Space' && !/INPUT|SELECT|BUTTON/.test(e.target.tagName)) { e.preventDefault(); sacar(); }
+    if (g.modo === 'bingo' && e.code === 'Space' && !/INPUT|SELECT|BUTTON|SUMMARY/.test(e.target.tagName)) { e.preventDefault(); sacar(); }
   });
 
   for (let n=1; n<=90; n++) { const d = document.createElement('div'); d.textContent = n; $('tablero').append(d); }
@@ -2945,7 +3004,7 @@ function presentador(){
     let detalle = 'Línea ' + euros(premioLinea()) + ' · Bingo ' + euros(premioBingo());
     if (juegos[g.modo]) [b.textContent, detalle] = juegos[g.modo].bote();
     $('bote').replaceChildren(b, detalle);
-    pintarPagos();
+    pintarPagos(); pintarDar();
     $('bCero').hidden = enJuego() || !Object.keys(g.cuentas).length;
     $('njug').textContent = jugadores.size;
   }

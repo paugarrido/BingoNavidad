@@ -46,8 +46,33 @@ function tableroSVG(){
   });
   // las casillas de quesito van encima, con su cuña blanca
   const sedes = CASILLAS.filter(k => k.tipo === 'sede').map(k => `<path d="${sector(0,30,0,56,-28,28)}" fill="#fff" opacity=".92" transform="translate(${k.x} ${k.y}) rotate(${k.cat*60})"/>`);
-  return `<svg viewBox="0 0 1000 1000" aria-hidden="true">${suelo.filter((_,i) => i >= 36 || i % 6).join('')}${suelo.filter((_,i) => i < 36 && !(i % 6)).join('')}${sedes.join('')}<g id="marcasQ"></g><g id="fichasQ"></g></svg>`;
+  return `<svg viewBox="0 0 1000 1000" aria-hidden="true">${suelo.filter((_,i) => i >= 36 || i % 6).join('')}${suelo.filter((_,i) => i < 36 && !(i % 6)).join('')}${sedes.join('')}<g id="fichasQ"></g><g id="marcasQ"></g></svg>`;
 }
+// Lo que cambia encima del tablero: los caminos posibles y las fichas. Sirve igual en la pantalla y en el móvil.
+function dibujarDestinos(desde, dest, r){
+  const punto = p => CASILLAS[p].x.toFixed(1) + ',' + CASILLAS[p].y.toFixed(1);
+  $('marcasQ').innerHTML = dest.map(d => `<polyline class="ruta" points="${[desde, ...d.camino].map(punto).join(' ')}"/>`).join('') +
+    dest.map((d,i) => `<g data-i="${i}" transform="translate(${punto(d.p)})"><circle r="${r*1.5}" fill="transparent"/><circle r="${r}" class="destino"/><text y="${r*.48}" font-size="${r*1.36}" font-weight="900" text-anchor="middle" fill="#fff">${i+1}</text></g>`).join('');
+}
+function dibujarFichas(gente, activa){
+  const capa = $('fichasQ'), porCasilla = {};
+  for (const f of gente) (porCasilla[f.pos] ||= []).push(f.id);
+  for (const e of [...capa.children]) if (!gente.some(f => f.id === e.dataset.id)) e.remove();
+  for (const f of gente) {
+    const k = CASILLAS[f.pos], grupo = porCasilla[f.pos], n = grupo.length, a = grupo.indexOf(f.id)/n*2*Math.PI, sep = n < 2 ? 0 : f.pos === CENTRO ? 58 : 19;
+    let e = [...capa.children].find(x => x.dataset.id === f.id);
+    if (!e) {
+      e = document.createElementNS('http://www.w3.org/2000/svg', 'g'); e.dataset.id = f.id;
+      e.innerHTML = '<circle r="27" stroke="#111" stroke-width="4"/><text y="10" font-size="27" font-weight="900" text-anchor="middle" fill="#111"></text>'; capa.append(e);
+    }
+    e.firstChild.setAttribute('fill', JUGADORES_COLOR[f.c]); e.lastChild.textContent = [...f.n].slice(0,2).join('');
+    e.setAttribute('class', f.id === activa ? 'ficha-q activa' : 'ficha-q');
+    e.style.transform = `translate(${k.x + sep*Math.sin(a)}px,${k.y - sep*Math.cos(a)}px)`;
+  }
+  const suya = [...capa.children].find(x => x.dataset.id === activa); if (suya && suya !== capa.lastChild) capa.append(suya);
+}
+// Flecha del primer paso, tal como se ve en el tablero.
+const flecha = (desde, hacia) => { const a = CASILLAS[desde], b = CASILLAS[hacia]; return ['→','↘','↓','↙','←','↖','↑','↗'][(Math.round(Math.atan2(b.y-a.y, b.x-a.x)/(Math.PI/4)) + 8) % 8]; };
 const DADOS = ['','⚀','⚁','⚂','⚃','⚄','⚅'];
 
 /* ───────── Pantalla ───────── */
@@ -65,7 +90,6 @@ function hostQuesitos(api){
   }
   function turnoDe(id){
     const t = G(); t.id = id; const f = yo();
-    if (f.pos === CENTRO && listo(f)) return preguntar(azar(6), true);   // ya está en el centro con todo: vuelve a intentarlo
     api.decir(f.n + ', tira el dado'); paso('tirar', 25, {dado:0, dest:[], lema:'Tira ' + f.n});
   }
   function siguiente(){
@@ -80,7 +104,10 @@ function hostQuesitos(api){
     const t = G(), f = yo(), k = CASILLAS[f.pos];
     if (k.tipo === 'otra') { api.decir('Tira otra vez'); return paso('tirar', 25, {dado:0, lema:'🎲 ¡' + f.n + ' tira otra vez!'}); }
     if (k.tipo !== 'centro') return preguntar(k.cat, false);
-    if (listo(f)) return preguntar(azar(6), true);
+    if (listo(f)) {   // la última categoría la eligen los rivales; quien juega en solitario, al azar
+      if (![...jugadores.keys()].some(id => id !== t.id && t.fichas[id])) return preguntar(azar(6), true);
+      api.decir('Rivales de ' + f.n + ', elegid la categoría final'); return paso('rival', 25, {lema:'⭐ Los rivales de ' + f.n + ' eligen la categoría final'});
+    }
     api.decir(f.n + ', elige categoría'); paso('cat', 25, {lema:f.n + ' elige categoría'});
   }
   function preguntar(cat, final){
@@ -98,7 +125,7 @@ function hostQuesitos(api){
     if (bien && t.premio) f.q.push(t.cat);
     const completo = bien && t.premio && listo(f);
     api.decir(!bien ? (i < 0 ? 'Tiempo. ' : '') + 'Era: ' + t.ops[t.ok] : completo ? '¡Correcto! ¡Ahora, al centro!' : t.premio ? '¡Quesito para ' + f.n + '!' : '¡Correcto!');
-    paso('solucion', bien ? 4 : 6, {lema:!bien ? (i < 0 ? '⏱ Tiempo' : '❌ Ha fallado') + '. Pasa el turno' : completo ? '✅ ¡Ya los tiene! Ahora, al centro' : t.premio ? '🧀 ¡Quesito para ' + f.n + '!' : '✅ ¡Correcto! Vuelve a tirar'});
+    paso('solucion', bien ? 4 : 6, {lema:!bien ? (i < 0 ? '⏱ Tiempo' : '❌ Ha fallado') + (t.final ? '. Tiene que salir del centro y volver' : '. Pasa el turno') : completo ? '✅ ¡Ya los tiene! Ahora, al centro' : t.premio ? '🧀 ¡Quesito para ' + f.n + '!' : '✅ ¡Correcto! Vuelve a tirar'});
   }
   const seguir = () => G().mia === G().ok ? turnoDe(G().id) : siguiente();
 
@@ -117,7 +144,9 @@ function hostQuesitos(api){
   const dentro = () => !['espera','fin'].includes(G().fase);
 
   function accion(m){
-    const t = G(); if (m.id !== t.id || m.r !== t.r) return;
+    const t = G(); if (m.r !== t.r) return;
+    if (t.fase === 'rival') { if (m.tipo === 'cat' && m.id !== t.id && t.fichas[m.id] && Number.isInteger(m.i) && m.i >= 0 && m.i < 6) preguntar(m.i, true); return; }
+    if (m.id !== t.id) return;
     if (m.tipo === 'tirar' && t.fase === 'tirar') return tirar();
     if (!Number.isInteger(m.i) || m.i < 0) return;
     if (m.tipo === 'ir' && t.fase === 'mueve' && m.i < t.dest.length) return ir(m.i);
@@ -126,7 +155,7 @@ function hostQuesitos(api){
   }
   setInterval(() => {
     const t = G(); if (api.g().modo !== 'quesitos' || !dentro()) return;
-    const resta = t.hasta - Date.now(), espera = ['tirar','mueve','cat','pregunta'].includes(t.fase);
+    const resta = t.hasta - Date.now(), espera = ['tirar','mueve','cat','rival','pregunta'].includes(t.fase);
     if (t.fase === 'dado' && resta > 200*PRISA) $('dadoQ').textContent = DADOS[1 + azar(6)];
     $('relojQ').hidden = !espera; $('relojQ').textContent = Math.max(0, Math.ceil(resta/1000)) + ' s';
     if (espera && !jugadores.has(t.id) && Date.now() - carga > 8000) return jugadores.size ? siguiente() : undefined;   // se ha ido: pasa el turno
@@ -140,28 +169,13 @@ function hostQuesitos(api){
       yo().pos = t.camino.shift(); t.hasta = Date.now() + seg(t.camino.length ? .35 : .6); guardarYpintar();
     }
     else if (t.fase === 'cat') preguntar(azar(6), false);
+    else if (t.fase === 'rival') preguntar(azar(6), true);
     else if (t.fase === 'pregunta') resolver(-1);
     else if (t.fase === 'solucion') seguir();
   }, 100);
   const guardarYpintar = () => { api.publicarPronto(); fichas(); };
 
-  function fichas(){
-    const t = G(), capa = $('fichasQ'), porCasilla = {};
-    for (const id of t.orden) (porCasilla[t.fichas[id].pos] ||= []).push(id);
-    for (const e of [...capa.children]) if (!t.fichas[e.dataset.id]) e.remove();
-    for (const id of t.orden) {
-      const f = t.fichas[id], k = CASILLAS[f.pos], grupo = porCasilla[f.pos], n = grupo.length, i = grupo.indexOf(id), a = i/n*2*Math.PI, sep = n < 2 ? 0 : f.pos === CENTRO ? 58 : 19;
-      let e = [...capa.children].find(x => x.dataset.id === id);
-      if (!e) {
-        e = document.createElementNS('http://www.w3.org/2000/svg', 'g'); e.dataset.id = id;
-        e.innerHTML = '<circle r="27" stroke="#111" stroke-width="4"/><text y="10" font-size="27" font-weight="900" text-anchor="middle" fill="#111"></text>'; capa.append(e);
-      }
-      e.firstChild.setAttribute('fill', JUGADORES_COLOR[f.c]); e.lastChild.textContent = [...f.n].slice(0,2).join('');
-      e.setAttribute('class', id === t.id && dentro() ? 'ficha-q activa' : 'ficha-q');
-      e.style.transform = `translate(${k.x + sep*Math.sin(a)}px,${k.y - sep*Math.cos(a)}px)`;
-    }
-    const activa = [...capa.children].find(x => x.dataset.id === t.id); if (activa && activa !== capa.lastChild) capa.append(activa);
-  }
+  const fichas = () => { const t = G(); dibujarFichas(t.orden.map(id => ({id, ...t.fichas[id]})), dentro() ? t.id : ''); };
   function pintar(){
     const t = G(), d = dentro(), carta = t.fase === 'pregunta' || t.fase === 'solucion', sol = t.fase === 'solucion';
     $('tiempoQ').value = t.tiempo; $('metaQ').value = t.meta;
@@ -171,7 +185,7 @@ function hostQuesitos(api){
     $('lemaQ').textContent = t.lema && t.fase !== 'espera' ? t.lema : jugadores.size ? 'Consigue ' + t.meta + ' quesitos y acierta en el centro' : 'Escanead el QR para jugar';
     if (t.fase !== 'dado') $('dadoQ').textContent = DADOS[t.dado] || '🎲';
     $('dadoQ').classList.toggle('rueda', t.fase === 'dado');
-    $('marcasQ').innerHTML = t.dest.map((x,i) => { const k = CASILLAS[x.p]; return `<g transform="translate(${k.x.toFixed(1)} ${k.y.toFixed(1)})"><circle r="25" class="destino"/><text y="12" font-size="34" font-weight="900" text-anchor="middle" fill="#fff">${i+1}</text></g>`; }).join('');
+    dibujarDestinos(t.fichas[t.id] ? yo().pos : CENTRO, t.dest, 25);
     fichas();
     $('cartaQ').hidden = !carta;
     if (carta) {
@@ -190,7 +204,7 @@ function hostQuesitos(api){
     vista:() => {
       const t = G(), f = t.fichas[t.id], sol = t.fase === 'solucion';
       return {fase:t.fase, r:t.r, id:t.id, n:f ? f.n : '', lema:t.lema, meta:t.meta, dado:t.fase === 'dado' ? 0 : t.dado, cat:t.cat, q:t.q, ops:t.ops, final:t.final, premio:t.premio, resta:Math.max(0, t.hasta - Date.now()),
-        dest:t.dest.map(x => [CASILLAS[x.p].tipo, CASILLAS[x.p].cat]), gente:t.orden.map(id => [id, t.fichas[id].n, t.fichas[id].q]), ...(sol ? {ok:t.ok, mia:t.mia} : {})};
+        dest:t.dest, gente:t.orden.map(id => ({id, ...t.fichas[id]})), ...(sol ? {ok:t.ok, mia:t.mia} : {})};
     },
     bote:() => ['Por quesitos', 'Este juego no mueve dinero']};
 }
@@ -198,6 +212,8 @@ function hostQuesitos(api){
 /* ───────── Móvil ───────── */
 function movilQuesitos(api){
   const {yo} = api;
+  $('miTableroQ').innerHTML = tableroSVG();
+  $('miTableroQ').onclick = e => { const d = e.target.closest('[data-i]'); if (d && t && t.fase === 'mueve' && t.id === yo.id) mandar('ir', Number(d.dataset.i)); };
   let t = null, r = '', hecho = -1, fin = 0, clave = '';
   function mandar(tipo, i = 0){
     if (hecho >= 0) return;
@@ -209,29 +225,33 @@ function movilQuesitos(api){
   const boton = (texto, color, tinta, alPulsar, clase = '') => { const b = crea('button', texto, 'opcion ' + clase); b.type = 'button'; if (color) { b.style.background = color; b.style.color = tinta; } b.disabled = hecho >= 0; b.onclick = alPulsar; return b; };
   function pintar(){
     const nueva = JSON.stringify([t.r, t.fase, hecho, t.gente, t.meta]); if (nueva === clave) return; clave = nueva;
-    const toca = t.id === yo.id, sol = t.fase === 'solucion', mios = (t.gente.find(x => x[0] === yo.id) || [0,0,[]])[2], acciones = $('accionesQ');
-    $('relojQMovil').hidden = !['tirar','mueve','cat','pregunta'].includes(t.fase);
-    $('lemaQMovil').textContent = t.fase === 'espera' ? 'Esperando a que empiece…' : !toca || sol || t.fase === 'fin' ? t.lema
+    const toca = t.id === yo.id, sol = t.fase === 'solucion', mios = (t.gente.find(x => x.id === yo.id) || {q:[]}).q, acciones = $('accionesQ');
+    const pos = (t.gente.find(x => x.id === t.id) || {pos:CENTRO}).pos, rival = t.fase === 'rival' && !toca && t.gente.some(x => x.id === yo.id);
+    $('relojQMovil').hidden = !['tirar','mueve','cat','rival','pregunta'].includes(t.fase);
+    $('lemaQMovil').textContent = t.fase === 'espera' ? 'Esperando a que empiece…' : rival ? '⭐ Elegid la categoría final de ' + t.n + ': vale la primera' : !toca || sol || t.fase === 'fin' ? t.lema
       : t.fase === 'tirar' ? '🎲 ¡Te toca!' : t.fase === 'mueve' ? 'Has sacado un ' + t.dado + '. ¿Adónde vas?' : t.fase === 'cat' ? 'Estás en el centro: elige categoría'
       : t.fase === 'pregunta' ? t.final ? '⭐ ¡Acierta y ganas!' : t.premio ? '🧀 ¡Por el quesito!' : CATS[t.cat].n : t.lema;
     const carta = t.fase === 'pregunta' || sol;
     $('preguntaQMovil').hidden = !carta; $('preguntaQMovil').textContent = t.q;
     if (carta) $('preguntaQMovil').style.borderTop = '6px solid ' + CATS[t.cat].c;
+    $('miTableroQ').hidden = carta || t.fase === 'espera' || t.fase === 'cat' || rival;
+    dibujarDestinos(pos, hecho < 0 || t.fase !== 'mueve' ? t.dest : t.dest.map((d,i) => i === hecho ? d : {...d, camino:[]}), toca ? 36 : 28);
+    dibujarFichas(t.gente, t.fase === 'fin' ? '' : t.id);
     acciones.className = carta ? 'fichas' : '';
     if (carta) acciones.replaceChildren(...t.ops.map((o,i) => {
       const marcada = sol ? t.mia : hecho, b = crea('button', '', 'ficha f' + i + (sol ? i === t.ok ? ' ok' : ' mal' : hecho >= 0 && i !== hecho ? ' mal' : '') + (i === marcada ? ' mia' : ''));
       b.type = 'button'; b.disabled = !toca || sol || hecho >= 0; b.append(crea('i', FICHAS[i]), crea('span', o)); b.onclick = () => mandar('resp', i); return b;
     }));
     else if (toca && t.fase === 'tirar') acciones.replaceChildren(boton('🎲 Tirar el dado', '', '', () => mandar('tirar'), 'tirar'));
-    else if (toca && t.fase === 'mueve') acciones.replaceChildren(...t.dest.map(([tipo,cat],i) => {
-      const c = CATS[cat], n = (i+1) + ' · ';
+    else if (toca && t.fase === 'mueve') acciones.replaceChildren(...t.dest.map((d,i) => {
+      const {tipo, cat} = CASILLAS[d.p], c = CATS[cat], n = (i+1) + ' ' + flecha(pos, d.camino[0]) + ' ';
       return tipo === 'otra' ? boton(n + '🎲 Tira otra vez', '#e9ecf2', '#222', () => mandar('ir', i))
         : tipo === 'centro' ? boton(n + (mios.length >= t.meta ? '⭐ ¡Al centro, a ganar!' : '⭐ Centro: eliges categoría'), '#fff', '#222', () => mandar('ir', i))
         : boton(n + c.n + (tipo === 'sede' ? mios.includes(cat) ? ' (ya lo tienes)' : ' 🧀 QUESITO' : ''), c.c, c.t, () => mandar('ir', i), tipo === 'sede' && !mios.includes(cat) ? 'premio' : '');
     }));
-    else if (toca && t.fase === 'cat') acciones.replaceChildren(...CATS.map((c,i) => boton(c.n, c.c, c.t, () => mandar('cat', i))));
+    else if (rival || toca && t.fase === 'cat') acciones.replaceChildren(...CATS.map((c,i) => boton(c.n, c.c, c.t, () => mandar('cat', i))));
     else acciones.replaceChildren();
-    $('genteQ').replaceChildren(...t.gente.map(([id,n,q]) => { const li = crea('li', '', id === t.id && t.fase !== 'fin' ? 'turno' : ''); li.append(crea('span', n + (id === yo.id ? ' (tú)' : ''))); li.insertAdjacentHTML('beforeend', quesoSVG(q)); return li; }));
+    $('genteQ').replaceChildren(...t.gente.map(({id,n,q}) => { const li = crea('li', '', id === t.id && t.fase !== 'fin' ? 'turno' : ''); li.append(crea('span', n + (id === yo.id ? ' (tú)' : ''))); li.insertAdjacentHTML('beforeend', quesoSVG(q)); return li; }));
   }
   function recibir(estado){
     if (!estado.quesitos) return;

@@ -131,6 +131,10 @@ button.saldar{display:inline-block;margin-top:4px;padding:3px 10px;font-size:.8r
 <body>
 <div id="red">Conectando…</div>
 
+<div id="otraPantalla" class="panel" style="max-width:520px;margin:15vh auto;text-align:center" hidden>
+  <p style="margin-bottom:14px">El juego está abierto en otra ventana. Puedes cerrar esta.</p>
+  <button id="usarEsta">Jugar en esta ventana</button>
+</div>
 <main id="host" hidden>
   <h1 id="titulo">Bingo</h1>
   <div id="aviso"></div>
@@ -2691,6 +2695,24 @@ function presentador(){
   const jugadores = new Map(), juegos = {};
   let cli, base, broker = null, auto = null, contando = false;
 
+  // Solo manda una pantalla: la última que se abrió. Si quedara otra pestaña vieja publicando su propio
+  // estado, los móviles saltarían de un juego a otro.
+  const pantalla = codigo(10), inicio = Date.now();
+  let fuera = false;
+  guardar('bingo-pantalla', pantalla);
+  function mando(){
+    const quien = leer('bingo-pantalla');
+    if (!fuera && quien && quien !== pantalla) {
+      fuera = true; clearInterval(auto); auto = null; frase++;
+      if (window.speechSynthesis) speechSynthesis.cancel();
+      if (cli) cli.end(true);
+      cli = null; $('host').hidden = true; $('cuenta').hidden = true; $('otraPantalla').hidden = false;
+    }
+    return !fuera;
+  }
+  addEventListener('storage', e => { if (e.key === 'bingo-pantalla') mando(); });
+  $('usarEsta').onclick = () => location.reload();
+
   // Dinero, en céntimos: cada cartón cuesta g.precio; la línea se lleva el 30 % del bote y el bingo el 70 %.
   const enJuego = () => g.fase !== 'espera';
   const bote = () => g.precio * (enJuego() ? Object.values(g.pagan) : [...jugadores.values()]).reduce((s,p) => s + p.c, 0);
@@ -2702,7 +2724,7 @@ function presentador(){
     return p.length === 1 ? 'gana ' + euros(p[0]) : p[0] === p[p.length-1] ? euros(p[0]) + ' por persona' : quienes.map((q,i) => q + ' ' + euros(p[i])).join(' · ');
   };
   const apuntar = (id, nombre, c) => {
-    if (g.fase === 'cuenta' || g.fase === 'jugando') { g.pagan[id] = {nombre, c}; guardar('bingo-host', g); }
+    if (g.fase === 'cuenta' || g.fase === 'jugando') { g.pagan[id] = {nombre, c}; if (mando()) guardar('bingo-host', g); }
   };
   // Partidas cerradas + la partida actual. Si se anula una partida a medias, no cuenta.
   function totales(soloCerradas){
@@ -2800,9 +2822,10 @@ function presentador(){
 
   // Elige el primer servidor que responda; el QR lleva cuál es.
   (function probar(i){
+    if (!mando()) return;
     const c = conectar(BROKERS[i]);
     const t = setTimeout(() => { c.end(true); probar((i+1) % BROKERS.length); }, 9000);
-    c.once('connect', () => { clearTimeout(t); broker = i; cli = c; listo(); });
+    c.once('connect', () => { clearTimeout(t); if (!mando()) return c.end(true); broker = i; cli = c; listo(); });
   })(0);
 
   function listo(){
@@ -2811,6 +2834,7 @@ function presentador(){
     cli.on('connect', alConectar); alConectar();
     cli.on('message', (tema, b) => {
       const m = json(b);
+      if (!mando()) return;
       if (!m || !/^[A-Z0-9]{10}$/.test(m.id)) return;
       if (tema === base+'canto') return canto(m);
       if (tema === base+'accion') return juegos[g.modo] && juegos[g.modo].accion(m);
@@ -2838,12 +2862,13 @@ function presentador(){
   }
 
   function publicar(){
+    if (!mando()) return;
     guardar('bingo-host', g);
     if (!cli) return;
     const {sala, cuentas, pagan, ventana, carrera, pinta, aMano, ...estado} = g;
     if (juegos[g.modo]) estado[g.modo === 'caballos' ? 'carrera' : 'pinta'] = juegos[g.modo].vista();
     const saldos = Object.fromEntries(Object.entries(totales()).map(([id,c]) => [id, [c.gasta, c.gana, c.ajuste || 0]]));
-    cli.publish(base+'estado', JSON.stringify({...estado, ventana:ventana && ventana.tipo, saldos, pagos:pagos(), t:Date.now()}), {retain:true, qos:1});
+    cli.publish(base+'estado', JSON.stringify({...estado, ventana:ventana && ventana.tipo, saldos, pagos:pagos(), inicio, t:Date.now()}), {retain:true, qos:1});
   }
 
   function canto(m){
@@ -2912,7 +2937,7 @@ function presentador(){
   // (la última vez con otra voz) y, si tampoco, suena un pitido y se avisa en pantalla.
   let frase = 0, hablando = null;
   function decir(texto){
-    if (!$('voz').checked) return;
+    if (fuera || !$('voz').checked) return;
     const n = ++frase;
     if (!window.speechSynthesis) return sinVoz(texto);
     const intento = k => {
@@ -3162,7 +3187,7 @@ function jugador(){
   };
 
   function recibir(m){
-    if (estado && m.t < estado.t) return;
+    if (estado && (m.t < estado.t || (m.inicio || 0) < (estado.inicio || 0))) return;  // atrasado o de una pantalla vieja
     const igual = estado && JSON.stringify({...estado, t:0}) === JSON.stringify({...m, t:0});
     estado = m;
     if (m.tema) aplicarTema(m.tema);

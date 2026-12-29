@@ -113,7 +113,7 @@ const PREGUNTAS = {
 ¿En qué ciudad está el Museo del Prado?|Madrid|Barcelona|Bilbao|Valencia
 ¿En qué ciudad está el Museo del Louvre?|París|Londres|Roma|Bruselas
 ¿Qué arquitecto diseñó la Sagrada Familia?|Antoni Gaudí|Santiago Calatrava|Rafael Moneo|Norman Foster
-¿Quién esculpió el «David» que está en Florencia, de más de 5 metros?|Miguel Ángel|Rodin|Leonardo da Vinci|Fidias
+¿Quién esculpió el «David» de mármol más famoso, que está en Florencia?|Miguel Ángel|Rodin|Leonardo da Vinci|Fidias
 ¿Quién escribió «Romeo y Julieta»?|William Shakespeare|Charles Dickens|Oscar Wilde|Molière
 ¿Quién escribió «Cien años de soledad»?|Gabriel García Márquez|Mario Vargas Llosa|Pablo Neruda|Jorge Luis Borges
 ¿Quién escribió «La casa de Bernarda Alba»?|Federico García Lorca|Antonio Machado|Valle-Inclán|Benito Pérez Galdós
@@ -155,7 +155,7 @@ const PREGUNTAS = {
 ¿Cuántos puntos vale un triple en baloncesto?|3|2|1|4
 ¿Cuántos kilómetros mide aproximadamente un maratón?|42|21|35|50
 ¿En qué deporte se hace un «hoyo en uno»?|Golf|Billar|Bolos|Tenis
-¿Cuántos bolos hay que tirar para hacer un pleno?|10|9|12|8
+¿Cuántos bolos hay que tirar para hacer un pleno en la bolera?|10|9|12|8
 ¿Qué pieza de ajedrez se mueve en forma de L?|El caballo|El alfil|La torre|El rey
 ¿Qué pieza hay que atrapar para ganar al ajedrez?|El rey|La dama|La torre|El peón
 ¿En qué deporte se usa un kimono y un tatami?|Judo|Boxeo|Esgrima|Halterofilia
@@ -170,7 +170,7 @@ const PREGUNTAS = {
 ¿Quién dirigió «Los otros»?|Alejandro Amenábar|Pedro Almodóvar|Juan Antonio Bayona|Luis García Berlanga
 ¿Qué actor interpretó a Jack en «Titanic»?|Leonardo DiCaprio|Brad Pitt|Tom Cruise|Johnny Depp
 ¿Cómo se llama el vaquero de «Toy Story»?|Woody|Buzz|Andy|Rex
-¿Qué pez busca su padre en una película de Pixar?|Nemo|Dory|Marlin|Flounder
+¿Cómo se llama el pez payaso al que busca su padre en la película de Pixar?|Nemo|Dory|Marlin|Flounder
 ¿Cómo se llama el padre de Simba en «El rey león»?|Mufasa|Scar|Rafiki|Pumba
 ¿Cómo se llama la hermana de Elsa en «Frozen»?|Anna|Olaf|Bella|Ariel
 ¿De qué color es Shrek?|Verde|Azul|Rojo|Morado
@@ -207,12 +207,12 @@ navidad: ['🎄 Navidad', `
 ¿De qué pueblo son famosos los mantecados y polvorones?|Estepa|Jijona|Teruel|Soria
 ¿En qué ciudad nació Jesús según la Biblia?|Belén|Nazaret|Jerusalén|Roma
 ¿Dónde beben los peces, según el villancico?|En el río|En el mar|En la fuente|En el pozo
-¿Qué figura catalana del belén está haciendo sus necesidades?|El caganer|El tió|El pastor|El ángel
+¿Qué figura catalana del belén está haciendo sus necesidades?|El caganer|La lavandera|El pastor|El ángel
 ¿En qué fecha se gastan las bromas de los Santos Inocentes?|28 de diciembre|26 de diciembre|31 de diciembre|1 de enero`],
 finano: ['🥂 Fin de Año', `
 ¿Cuántas uvas se comen en Nochevieja?|12|10|13|24
 ¿Desde qué plaza se retransmiten las campanadas más famosas de España?|La Puerta del Sol|La Plaza Mayor|Cibeles|Colón
-¿En qué comunidad se toman las uvas una hora más tarde que en Madrid?|Canarias|Baleares|Galicia|Ceuta
+¿En qué comunidad se toman las uvas una hora más tarde que en Madrid?|Canarias|Baleares|Galicia|Andalucía
 ¿Qué suena justo antes de las doce campanadas en la Puerta del Sol?|Los cuartos|El himno|Una sirena|Un gallo
 ¿Qué legumbre se come en Italia en Nochevieja para atraer el dinero?|Lentejas|Garbanzos|Judías|Guisantes
 ¿Qué santo se celebra el 31 de diciembre?|San Silvestre|San Esteban|San Antón|San Nicolás

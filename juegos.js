@@ -286,6 +286,7 @@ function hostPinta(api){
   const {jugadores} = api, G = () => api.g().pinta;
   const nueva = (seg = 90, vueltas = 1) => ({fase:'espera', seg, vueltas, orden:[], turno:-1, r:'', dibuja:'', nombre:'', palabra:'', ve:[], hasta:0, cambios:0, aciertan:[], puntos:{}, usadas:[]});
   api.g().pinta ||= nueva();
+  const carga = Date.now();
   let fijo = [], lotes = [], sesion = '', total = 0, vistos = new Set(), intentos = [], pedido = 0, sucio = true;
   const lienzo = $('pizarra'); lienzo.width = 1200; lienzo.height = 900;
   const limpiar = () => { fijo = []; lotes = []; sesion = ''; total = 0; vistos = new Set(); intentos = []; sucio = true; };
@@ -347,7 +348,7 @@ function hostPinta(api){
     if (res === 'si') {
       const n = Math.max(3, 10 - 2*p.aciertan.length); p.aciertan.push(m.id); sumar(m.id, n); sumar(p.dibuja, 4);
       intentos.unshift('✅ ' + nombreDe(m.id) + ' lo ha acertado (+' + n + ')'); api.decir('¡' + nombreDe(m.id) + ' acierta!');
-      if ([...jugadores.keys()].every(id => id === p.dibuja || p.aciertan.includes(id))) return acabar();
+      if (Date.now() - carga > 7000 && [...jugadores.keys()].every(id => id === p.dibuja || p.aciertan.includes(id))) return acabar();
       api.publicar();
     } else intentos.unshift(nombreDe(m.id) + ': ' + (res === 'casi' ? '¡casi!' : texto));
     api.pintar();

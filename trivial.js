@@ -1,7 +1,7 @@
 'use strict';
 /* Trivial: todos contra todos y por puntos. Las preguntas están en preguntas.js, que solo carga la pantalla
    principal; a los móviles la respuesta correcta les llega cuando se acaba el tiempo. */
-new URLSearchParams(location.search).has('sala') || document.write('<script src="preguntas.js?v=1"><\/script>');
+new URLSearchParams(location.search).has('sala') || document.write('<script src="preguntas.js?v=2"><\/script>');
 JUEGOS.trivial = '🧠 Trivial';
 const FICHAS = ['▲','◆','●','■'];
 const lineaPuntos = (n, x) => { const li = crea('li'); li.append(crea('span', n), crea('b', x)); return li; };
@@ -11,16 +11,17 @@ const lemaFin = puntos => { const m = primeros(puntos); return !m.length ? '🏁
 
 /* ───────── TRIVIAL: pantalla ───────── */
 function hostTrivial(api){
-  const {jugadores} = api, G = () => api.g().trivial, PAUSA = window.TRIVIAL_PAUSA || 8000;
+  const {jugadores} = api, G = () => api.g().trivial, PAUSA = window.TRIVIAL_PAUSA || 8000, carga = Date.now();
   const nueva = (seg = 20, total = 10) => ({fase:'espera', seg, total, num:0, r:'', cat:'', q:'', ops:[], ok:-1, hasta:0, resp:{}, puntos:{}, bolsa:[], usadas:[]});
   api.g().trivial ||= nueva();
-  const lista = texto => texto.trim().split('\n').map(l => l.split('|').map(x => x.trim())).filter(l => l.length === 5);
-  const banco = Object.fromEntries(Object.entries(PREGUNTAS).map(([c,t]) => [c, lista(t)]));
+  const malas = [];   // líneas de preguntas.js mal escritas: se saltan y se avisa
+  const lista = texto => texto.split('\n').filter(l => l.trim()).map(l => l.split('|').map(x => x.trim())).filter(l => l.length === 5 && l.every(Boolean) && new Set(l).size === 5 || !malas.push(l[0]));
+  const banco = Object.fromEntries(Object.entries(PREGUNTAS).map(([c,t]) => [c, lista(t)]).filter(x => x[1].length));
   const temas = Object.fromEntries(Object.entries(PREGUNTAS_TEMA).map(([id,[c,t]]) => [id, [c, lista(t)]]));
 
   function elegir(){   // va pasando por todas las categorías y no repite pregunta hasta gastar la categoría
     const t = G(), cats = {...banco}, tema = temas[temaPuesto];
-    if (tema) cats[tema[0]] = tema[1];
+    if (tema && tema[1].length) cats[tema[0]] = tema[1];
     t.bolsa = t.bolsa.filter(c => cats[c]);
     if (!t.bolsa.length) t.bolsa = barajar(Object.keys(cats));
     t.cat = t.bolsa.pop();
@@ -66,13 +67,14 @@ function hostTrivial(api){
     if (m.tipo !== 'resp' || t.fase !== 'pregunta' || m.r !== t.r || t.resp[m.id] || !Number.isInteger(m.i) || m.i < 0 || m.i > 3) return;
     t.puntos[m.id] ||= [String(m.nombre).slice(0,20), 0];   // quien llega tarde también juega
     t.resp[m.id] = [m.i, 50 + Math.round(50*Math.max(0, Math.min(1, resta/(t.seg*1000))))];   // de 50 a 100, según lo rápido que sea
-    if ([...jugadores.keys()].every(id => t.resp[id])) return resolver();
     api.publicarPronto(); api.pintar();
   }
+  // Si ya han respondido todos no se espera al reloj. Recién cargada la página aún no se sabe quién juega: los móviles saludan cada 5 s.
+  const todos = t => Date.now() - carga > 7000 && jugadores.size > 0 && [...jugadores.keys()].every(id => t.resp[id]);
   setInterval(() => {
     const t = G(); if (api.g().modo !== 'trivial' || !['pregunta','solucion'].includes(t.fase)) return;
     const resta = t.hasta - Date.now();
-    if (resta <= 0) return t.fase === 'pregunta' ? resolver() : siguiente();
+    if (resta <= 0 || t.fase === 'pregunta' && todos(t)) return t.fase === 'pregunta' ? resolver() : siguiente();
     reloj(t, resta);
   }, 200);
   function reloj(t, resta = Math.max(0, t.hasta - Date.now())){
@@ -88,7 +90,7 @@ function hostTrivial(api){
     $('bTrivial').disabled = !dentro && !jugadores.size; $('bAcabarTrivial').hidden = !dentro; $('relojTrivial').hidden = t.fase !== 'pregunta';
     reloj(t);
     $('lemaTrivial').textContent = dentro ? t.cat + ' · ' + t.num + ' de ' + t.total : t.fase === 'fin' ? lemaFin(t.puntos)
-      : jugadores.size ? 'Responded en el móvil: cuanto más rápido, más puntos' : 'Escanead el QR para jugar';
+      : malas.length ? '⚠️ Revisa en preguntas.js: ' + malas.slice(0,3).join(' · ') : jugadores.size ? 'Responded en el móvil: cuanto más rápido, más puntos' : 'Escanead el QR para jugar';
     $('preguntaTrivial').hidden = $('opsTrivial').hidden = !dentro;
     $('preguntaTrivial').textContent = t.q;
     $('opsTrivial').replaceChildren(...t.ops.map((o,i) => {

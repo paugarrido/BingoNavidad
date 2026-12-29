@@ -4,6 +4,15 @@
 new URLSearchParams(location.search).has('sala') || document.write('<script src="preguntas.js?v=3"><\/script>');
 JUEGOS.trivial = '⚡ Preguntas rápidas';
 const FICHAS = ['▲','◆','●','■'];
+// Una respuesta, igual en pantalla y móviles. ok = la correcta (-1 si aún no se sabe), mia = la pulsada, quien = de quién es.
+function fichaRespuesta(tag, texto, i, ok, mia, quien){
+  const sol = ok >= 0, bien = i === ok, pulsada = i === mia;
+  const e = crea(tag, '', 'ficha f' + i + (sol ? ' sol' + (bien ? ' ok' : pulsada ? ' fallo' : ' mal') : mia >= 0 && !pulsada ? ' mal' : '') + (pulsada ? ' mia' : ''));
+  e.append(crea('i', sol && bien ? '✔\uFE0E' : sol && pulsada ? '✖\uFE0E' : FICHAS[i]), crea('span', texto));
+  const sello = pulsada ? (sol ? bien ? '✅ ' : '❌ ' : '👉 ') + quien : sol && bien ? 'CORRECTA' : '';
+  if (sello) e.append(crea('em', sello, 'sello'));
+  return e;
+}
 const lineaPuntos = (n, x) => { const li = crea('li'); li.append(crea('span', n), crea('b', x)); return li; };
 const porPuntos = puntos => Object.entries(puntos).sort((a,b) => b[1][1]-a[1][1]);
 const primeros = puntos => { const o = porPuntos(puntos); return o.length && o[0][1][1] > 0 ? o.filter(x => x[1][1] === o[0][1][1]).map(x => x[1][0]) : []; };
@@ -98,8 +107,7 @@ function hostTrivial(api){
     $('preguntaTrivial').hidden = $('opsTrivial').hidden = !dentro;
     $('preguntaTrivial').textContent = t.q;
     $('opsTrivial').replaceChildren(...t.ops.map((o,i) => {
-      const d = crea('div', '', 'ficha f' + i + (sol ? i === t.ok ? ' ok' : ' mal' : '')), quienes = Object.entries(t.resp).filter(x => x[1][0] === i).map(x => t.puntos[x[0]][0]);
-      d.append(crea('i', FICHAS[i]), crea('span', o));
+      const d = fichaRespuesta('div', o, i, sol ? t.ok : -1, -1, ''), quienes = Object.entries(t.resp).filter(x => x[1][0] === i).map(x => t.puntos[x[0]][0]);
       if (sol && quienes.length) d.append(crea('small', nombres(quienes)));
       return d;
     }));
@@ -138,8 +146,8 @@ function movilTrivial(api){
     $('preguntaTriMovil').hidden = $('opsTriMovil').hidden = !(jugando || sol);
     $('preguntaTriMovil').textContent = t.q;
     $('opsTriMovil').replaceChildren(...t.ops.map((o,i) => {
-      const b = crea('button', '', 'ficha f' + i + (sol ? i === t.ok ? ' ok' : ' mal' : hecho && i !== marcada ? ' mal' : '') + (i === marcada ? ' mia' : ''));
-      b.type = 'button'; b.disabled = sol || hecho; b.append(crea('i', FICHAS[i]), crea('span', o)); b.onclick = () => responder(i); return b;
+      const b = fichaRespuesta('button', o, i, sol ? t.ok : -1, marcada, 'Tu respuesta');
+      b.type = 'button'; b.disabled = sol || hecho; b.onclick = () => responder(i); return b;
     }));
     $('puntosTriMovil').hidden = jugando;
     $('puntosTriMovil').replaceChildren(...porPuntos(t.puntos).map(([id,[n,x]]) => lineaPuntos(n + (id === yo.id ? ' (tú)' : ''), x)));

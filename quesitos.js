@@ -203,7 +203,7 @@ function hostQuesitos(api){
       const c = CATS[t.cat]; $('cartaQ').style.borderColor = c.c;
       const cab = crea('div', c.n + (t.final ? ' · ⭐ Final' : t.premio ? ' · 🧀 Quesito' : ''), 'cab'); cab.style.background = c.c; cab.style.color = c.t;
       const ops = crea('div', '', 'fichas');
-      ops.append(...t.ops.map((o,i) => { const e = crea('div', '', 'ficha f' + i + (sol ? i === t.ok ? ' ok' : ' mal' : '') + (sol && i === t.mia ? ' mia' : '')); e.append(crea('i', FICHAS[i]), crea('span', o)); return e; }));
+      ops.append(...t.ops.map((o,i) => fichaRespuesta('div', o, i, sol ? t.ok : -1, sol ? t.mia : -1, yo().n)));
       $('cartaQ').replaceChildren(cab, crea('div', t.q, 'pregunta'), ops);
     }
     $('jugadoresQ').replaceChildren(...t.orden.map(id => {
@@ -252,8 +252,8 @@ function movilQuesitos(api){
     dibujarFichas(t.gente, t.fase === 'fin' ? '' : t.id);
     acciones.className = carta ? 'fichas' : '';
     if (carta) acciones.replaceChildren(...t.ops.map((o,i) => {
-      const marcada = sol ? t.mia : hecho, b = crea('button', '', 'ficha f' + i + (sol ? i === t.ok ? ' ok' : ' mal' : hecho >= 0 && i !== hecho ? ' mal' : '') + (i === marcada ? ' mia' : ''));
-      b.type = 'button'; b.disabled = !toca || sol || hecho >= 0; b.append(crea('i', FICHAS[i]), crea('span', o)); b.onclick = () => mandar('resp', i); return b;
+      const b = fichaRespuesta('button', o, i, sol ? t.ok : -1, sol ? t.mia : hecho, toca ? 'Tu respuesta' : t.n);
+      b.type = 'button'; b.disabled = !toca || sol || hecho >= 0; b.onclick = () => mandar('resp', i); return b;
     }));
     else if (toca && t.fase === 'tirar') acciones.replaceChildren(boton('🎲 Tirar el dado', '', '', () => mandar('tirar'), 'tirar'));
     else if (toca && t.fase === 'mueve') acciones.replaceChildren(...t.dest.map((d,i) => {

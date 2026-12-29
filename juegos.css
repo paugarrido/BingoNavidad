@@ -66,9 +66,6 @@
 .ficha span{flex:1;min-width:0;overflow-wrap:anywhere}
 .ficha small{flex-basis:100%;font-size:.95rem}
 .f0{background:#c02434}.f1{background:#1f5fc0}.f2{background:#9a5b00}.f3{background:#1a753a}
-.ficha.mal{opacity:.35}.ficha.ok{border-color:#fff;opacity:1}.ficha.mia{border-color:var(--acc);opacity:1}
-.ficha.mal.mia{opacity:.6}
-.ficha.ok span::after{content:' ✓'}
 #relojTrivial{display:inline-block;min-width:2.6em;padding:2px 10px;border-radius:20px;background:var(--a2);color:#fff}
 #puntosTrivial,#puntosTriMovil{list-style:none}
 #puntosTrivial li,#puntosTriMovil li{display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-bottom:1px solid rgba(255,255,255,.2)}
@@ -147,3 +144,18 @@
 .vuela b{display:block;font-size:4.5rem;line-height:1.1}
 .vuela small{padding:2px 9px;border-radius:10px;background:rgba(0,0,0,.7);color:#fff;font-weight:700}
 @keyframes vuela{15%{opacity:1}75%{opacity:1}to{transform:translate(var(--lado),-85vh) rotate(12deg);opacity:0}}
+
+/* Respuesta pulsada y respuesta correcta (los .sol son la solución) */
+.ficha{position:relative}
+.ficha.mal{opacity:.4}
+.ficha.mia{border-color:#fff;box-shadow:0 0 0 4px var(--acc),0 0 22px var(--acc);opacity:1}
+.ficha.sol.mal{background:#5a6072;opacity:.45}
+.ficha.sol.ok{background:#12a150;border-color:#fff;box-shadow:0 0 0 4px #3dff94,0 0 26px #3dff94;opacity:1;animation:acierto .45s ease-out}
+.ficha.sol.fallo{background:#d11a2a;border-color:#fff;box-shadow:0 0 0 4px #ff6b78;opacity:1}
+.ficha.sol i{opacity:1}
+.sello{position:absolute;top:-13px;right:8px;z-index:1;max-width:calc(100% - 16px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:2px 10px;border-radius:12px;background:#fff;color:#1b1b1b;font-style:normal;font-size:.8rem;font-weight:800;line-height:1.35;box-shadow:0 2px 6px rgba(0,0,0,.45)}
+.ok .sello{color:#0b6b34}.fallo .sello{color:#b01020}
+@keyframes acierto{40%{transform:scale(1.06)}}
+.fichas{gap:16px 12px}
+#mQuesitos.mira #accionesQ.fichas{gap:12px 8px}
+#mQuesitos.mira .sello{top:-10px;font-size:.7rem;padding:1px 8px}

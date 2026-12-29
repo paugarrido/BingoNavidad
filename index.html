@@ -2636,14 +2636,14 @@ var qrcode = function() {
     return qrcode;
 }));
 </script>
-<script src="juegos.js?v=4"></script>
+<script src="juegos.js?v=5"></script>
 <script src="trivial.js?v=4"></script>
-<script src="quesitos.js?v=4"></script>
+<script src="quesitos.js?v=5"></script>
 <script src="chat.js?v=1"></script>
 <script>
 'use strict';
 // Versión de la web: SUBIRLA en cada cambio que se publique. La pantalla y los móviles se la dicen, porque si no coinciden no se entienden.
-const WEB = 12;
+const WEB = 13;
 const BROKERS = window.BINGO_BROKERS || [
   'wss://broker.emqx.io:8084/mqtt',
   'wss://broker.hivemq.com:8884/mqtt'
@@ -3194,7 +3194,14 @@ function jugador(){
   const nuevoCarton = () => ({filas:crearCarton(), marcas:[]});
 
   const despierto = async () => { try { bloqueo = await navigator.wakeLock.request('screen'); } catch {} };
-  document.addEventListener('visibilitychange', () => { if (!document.hidden && cli) { despierto(); hola(); } });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && cli) { despierto(); hola(); comprobarRed(); } });
+  // Al volver de tener el móvil bloqueado la conexión puede estar muerta sin que se note: si no contesta, se rehace.
+  function comprobarRed(){
+    if (!cli.connected) return cli.reconnect();
+    let vivo = false; const linea = cli.stream;
+    cli.publish(base+'vivo', '1', {qos:1}, () => { vivo = true; });
+    setTimeout(() => { if (!vivo && cli.stream === linea) linea.destroy(); }, 3000);
+  }
 
   $('nombre').value = yo.nombre;
   $('unirse').onsubmit = e => {

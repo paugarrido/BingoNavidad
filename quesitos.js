@@ -89,12 +89,16 @@ function hostQuesitos(api){
     for (const [id,j] of jugadores) if (!t.fichas[id]) { t.fichas[id] = {n:j.nombre, pos:CENTRO, q:[], c:t.orden.length % JUGADORES_COLOR.length}; t.orden.push(id); }
   }
   function turnoDe(id){
-    const t = G(); t.id = id; const f = yo();
+    const t = G(); t.id = id; t.falta = 0; const f = yo();
     api.decir(f.n + ', tira el dado'); paso('tirar', 25, {dado:0, dest:[], lema:'Tira ' + f.n});
   }
   function siguiente(){
     const t = G(); apuntarNuevos();
-    for (let k=1; k<=t.orden.length; k++) { const i = (t.turno + k) % t.orden.length; if (jugadores.has(t.orden[i])) { t.turno = i; return turnoDe(t.orden[i]); } }
+    for (let k=1; k<=t.orden.length; k++) {   // solo se salta a quien ya faltó en su turno anterior y sigue sin aparecer
+      const i = (t.turno + k) % t.orden.length, id = t.orden[i], f = t.fichas[id];
+      if (jugadores.has(id)) f.aus = false;
+      if (!f.aus) { t.turno = i; return turnoDe(id); }
+    }
     t.hasta = Date.now() + 3000;   // no hay nadie conectado: se espera
   }
   function tirar(){ paso('dado', 1.3, {dado:1 + azar(6), lema:yo().n + ' tira…'}); }
@@ -134,7 +138,7 @@ function hostQuesitos(api){
   $('bQ').onclick = () => {
     const t = G();
     if (t.fase === 'solucion') return seguir();
-    if (dentro()) return siguiente();
+    if (dentro()) { const r = t.id; if (confirm('¿Saltar el turno de ' + yo().n + '?') && G().id === r && dentro()) siguiente(); return; }
     if (!jugadores.size) return;
     const n = api.g().quesitos = {...nueva(t.tiempo, t.meta), usadas:t.usadas};
     for (const id of barajar([...jugadores.keys()])) { n.fichas[id] = {n:jugadores.get(id).nombre, pos:CENTRO, q:[], c:n.orden.length % JUGADORES_COLOR.length}; n.orden.push(id); }
@@ -158,7 +162,14 @@ function hostQuesitos(api){
     const resta = t.hasta - Date.now(), espera = ['tirar','mueve','cat','rival','pregunta'].includes(t.fase);
     if (t.fase === 'dado' && resta > 200*PRISA) $('dadoQ').textContent = DADOS[1 + azar(6)];
     $('relojQ').hidden = !espera; $('relojQ').textContent = Math.max(0, Math.ceil(resta/1000)) + ' s';
-    if (espera && !jugadores.has(t.id) && Date.now() - carga > 8000) return jugadores.size ? siguiente() : undefined;   // se ha ido: pasa el turno
+    // Si a quien le toca se le bloquea el móvil o pierde la conexión, se para el reloj y se le espera un rato antes de pasar.
+    if (espera && !jugadores.has(t.id) && Date.now() - carga > 8000) {
+      if (!t.falta) { t.falta = Date.now(); t.queda = Math.max(resta, seg(15)); t.antes = t.lema; t.lema = '📵 Esperando a que vuelva ' + yo().n; api.publicar(); api.pintar(); }
+      const queda = t.falta + seg(45) - Date.now(); t.hasta = Date.now() + Math.max(queda, 1000); $('relojQ').textContent = Math.max(0, Math.ceil(queda/1000)) + ' s';
+      if (queda <= 0 && jugadores.size) { yo().aus = true; siguiente(); }
+      return;
+    }
+    if (espera && t.falta && jugadores.has(t.id)) { t.falta = 0; t.lema = t.antes; t.hasta = Date.now() + t.queda; api.publicar(); return api.pintar(); }
     if (resta > 0) return;
     // Si alguien se despista, el juego sigue solo.
     if (t.fase === 'tirar') tirar();
@@ -224,7 +235,7 @@ function movilQuesitos(api){
   setInterval(() => { if (t) $('relojQMovil').textContent = '⏱ ' + Math.max(0, Math.ceil((fin - Date.now())/1000)) + ' s'; }, 250);
   const boton = (texto, color, tinta, alPulsar, clase = '') => { const b = crea('button', texto, 'opcion ' + clase); b.type = 'button'; if (color) { b.style.background = color; b.style.color = tinta; } b.disabled = hecho >= 0; b.onclick = alPulsar; return b; };
   function pintar(){
-    const nueva = JSON.stringify([t.r, t.fase, hecho, t.gente, t.meta]); if (nueva === clave) return; clave = nueva;
+    const nueva = JSON.stringify([t.r, t.fase, hecho, t.gente, t.meta, t.lema]); if (nueva === clave) return; clave = nueva;
     const toca = t.id === yo.id, sol = t.fase === 'solucion', mios = (t.gente.find(x => x.id === yo.id) || {q:[]}).q, acciones = $('accionesQ');
     const pos = (t.gente.find(x => x.id === t.id) || {pos:CENTRO}).pos, rival = t.fase === 'rival' && !toca && t.gente.some(x => x.id === yo.id);
     $('relojQMovil').hidden = !['tirar','mueve','cat','rival','pregunta'].includes(t.fase);

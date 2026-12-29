@@ -303,7 +303,10 @@ function hostPinta(api){
   function siguiente(){
     const p = G();
     for (const id of jugadores.keys()) if (!p.orden.includes(id)) p.orden.push(id);  // quien llega tarde también dibuja
-    do p.turno++; while (p.turno < p.orden.length && !jugadores.has(p.orden[p.turno]));
+    p.tarde ||= {}; p.turno++;
+    while (p.turno < p.orden.length && !jugadores.has(p.orden[p.turno])) {   // quien no está no pierde el turno: pasa al final, una vez
+      const id = p.orden[p.turno++]; if (!p.tarde[id]) { p.tarde[id] = 1; p.orden.push(id); }
+    }
     limpiar(); p.aciertan = [];
     if (p.turno >= p.orden.length) {
       p.fase = 'fin'; const t = Object.values(p.puntos).sort((a,b) => b[1]-a[1]);
@@ -326,7 +329,7 @@ function hostPinta(api){
     if (p.fase === 'dibuja') return acabar();
     if (p.fase === 'pausa') return siguiente();
     if (jugadores.size < 2) return;
-    const n = api.g().pinta = {...nueva(p.seg, p.vueltas), usadas:p.usadas};
+    const n = api.g().pinta = {...nueva(p.seg, p.vueltas), usadas:p.usadas, tarde:{}};
     for (let v=0; v<n.vueltas; v++) { const ids = [...jugadores.keys()]; while (ids.length) n.orden.push(ids.splice(azar(ids.length),1)[0]); }
     for (const [id,j] of jugadores) n.puntos[id] = [j.nombre, 0];
     siguiente();

@@ -126,7 +126,7 @@ button.saldar{display:inline-block;margin-top:4px;padding:3px 10px;font-size:.8r
 #estado:empty{display:none}
 #cuenta{position:fixed;inset:0;background:var(--f3,#14213d);display:flex;align-items:center;justify-content:center;font-size:35vmin;font-weight:900;color:var(--acc);z-index:9}
 </style>
-<link rel="stylesheet" href="juegos.css?v=4">
+<link rel="stylesheet" href="juegos.css?v=5">
 </head>
 <body>
 <div id="red">Conectando…</div>
@@ -208,6 +208,19 @@ button.saldar{display:inline-block;margin-top:4px;padding:3px 10px;font-size:.8r
         <div class="panel"><h3>Puntos</h3><ul id="puntosTrivial"></ul></div>
       </div>
     </section>
+    <section id="zQuesitos" class="zona" hidden>
+      <div class="ctrl">
+        <button id="bQ">🎲 Empezar</button>
+        <label>Partida <select id="metaQ"><option value="2">Corta (2 quesitos)</option><option value="3">Media (3 quesitos)</option><option value="6">Completa (6 quesitos)</option></select></label>
+        <label>Tiempo <select id="tiempoQ"><option value="20">20 s</option><option value="30">30 s</option><option value="45">45 s</option></select></label>
+        <button id="bAcabarQ" class="sec" hidden>Terminar juego</button>
+      </div>
+      <div class="lema"><span id="lemaQ"></span> <span id="relojQ" hidden></span></div>
+      <div id="zonaQ">
+        <div id="tableroQ"><div id="cartaQ" hidden></div></div>
+        <div class="panel"><div id="dadoQ">🎲</div><ul id="jugadoresQ"></ul></div>
+      </div>
+    </section>
     <aside id="der" class="panel">
       <div id="menu"></div>
       <button id="probarVoz" class="sec">🔊 Probar sonido</button>
@@ -283,6 +296,12 @@ button.saldar{display:inline-block;margin-top:4px;padding:3px 10px;font-size:.8r
     <div id="preguntaTriMovil" class="panel pregunta"></div>
     <div id="opsTriMovil" class="fichas"></div>
     <ul id="puntosTriMovil"></ul>
+  </div>
+  <div id="mQuesitos" hidden>
+    <div><b id="lemaQMovil"></b> <span id="relojQMovil" hidden></span></div>
+    <div id="preguntaQMovil" class="panel pregunta" hidden></div>
+    <div id="accionesQ"></div>
+    <ul id="genteQ"></ul>
   </div>
   <div id="dinero" hidden></div>
 </main>
@@ -2607,7 +2626,8 @@ var qrcode = function() {
 }));
 </script>
 <script src="juegos.js?v=3"></script>
-<script src="trivial.js?v=2"></script>
+<script src="trivial.js?v=3"></script>
+<script src="quesitos.js?v=1"></script>
 <script>
 'use strict';
 const BROKERS = window.BINGO_BROKERS || [
@@ -2886,7 +2906,7 @@ function presentador(){
     if (!mando()) return;
     guardar('bingo-host', g);
     if (!cli) return;
-    const {sala, cuentas, pagan, ventana, carrera, pinta, trivial, aMano, ...estado} = g;
+    const {sala, cuentas, pagan, ventana, carrera, pinta, trivial, quesitos, aMano, ...estado} = g;
     if (juegos[g.modo]) estado[g.modo === 'caballos' ? 'carrera' : g.modo] = juegos[g.modo].vista();
     const saldos = Object.fromEntries(Object.entries(totales()).map(([id,c]) => [id, [c.gasta, c.gana, c.ajuste || 0]]));
     cli.publish(base+'estado', JSON.stringify({...estado, ventana:ventana && ventana.tipo, saldos, pagos:pagos(), inicio, t:Date.now()}), {retain:true, qos:1});
@@ -2958,7 +2978,7 @@ function presentador(){
   // (la última vez con otra voz) y, si tampoco, suena un pitido y se avisa en pantalla.
   let frase = 0, hablando = null;
   function decir(texto){
-    if (fuera || !$('voz').checked) return;
+    if (fuera || !texto || !$('voz').checked) return;
     const n = ++frase;
     if (!window.speechSynthesis) return sinVoz(texto);
     const intento = k => {
@@ -3029,7 +3049,7 @@ function presentador(){
   $('bNueva').onclick = () => {
     if (g.ventana) return;
     if (g.fase === 'jugando' && !confirm('¿Anular esta partida y repartir cartones nuevos? No se cobrará ni se pagará nada de esta partida.')) return;
-    g = {sala:g.sala, precio:g.precio, tema:g.tema, modo:g.modo, carrera:g.carrera, pinta:g.pinta, trivial:g.trivial, aMano:g.aMano, cuentas:g.fase === 'fin' ? totales() : g.cuentas, ...nuevaRonda()}; contando = false; parar(); publicar(); pintar();
+    g = {sala:g.sala, precio:g.precio, tema:g.tema, modo:g.modo, carrera:g.carrera, pinta:g.pinta, trivial:g.trivial, quesitos:g.quesitos, aMano:g.aMano, cuentas:g.fase === 'fin' ? totales() : g.cuentas, ...nuevaRonda()}; contando = false; parar(); publicar(); pintar();
   };
   $('precio').onchange = () => { if (enJuego()) return pintar(); g.precio = Number($('precio').value); publicar(); pintar(); };
   $('bCero').onclick = () => {
@@ -3100,7 +3120,7 @@ function presentador(){
     g.cuentas[ganador].gana += apuesta * ids.length;
   }
   const api = {g:() => g, jugadores, publicar, publicarPronto, pintar, decir, enviar, cobrar};
-  juegos.caballos = hostCaballos(api); juegos.pinta = hostPinta(api); juegos.trivial = hostTrivial(api);
+  juegos.caballos = hostCaballos(api); juegos.pinta = hostPinta(api); juegos.trivial = hostTrivial(api); juegos.quesitos = hostQuesitos(api);
   const ocupado = () => g.modo === 'bingo' ? g.fase === 'cuenta' || g.fase === 'jugando' : juegos[g.modo].ocupado();
   $('menu').append(...Object.entries(JUEGOS).map(([id,n]) => {
     const b = crea('button', n); b.dataset.modo = id;
@@ -3108,7 +3128,7 @@ function presentador(){
     return b;
   }));
   function pintarModo(){
-    [['bingo','bolas'],['caballos','zCaballos'],['pinta','zPinta'],['trivial','zTrivial']].forEach(([m,z]) => $(z).hidden = g.modo !== m);
+    [['bingo','bolas'],['caballos','zCaballos'],['pinta','zPinta'],['trivial','zTrivial'],['quesitos','zQuesitos']].forEach(([m,z]) => $(z).hidden = g.modo !== m);
     $('titulo').textContent = g.modo === 'bingo' ? TEMAS[temaPuesto].h : JUEGOS[g.modo];
     [...$('menu').children].forEach(b => { b.classList.toggle('activo', b.dataset.modo === g.modo); b.disabled = b.dataset.modo !== g.modo && ocupado(); b.title = b.disabled ? 'Termina antes la partida en marcha' : ''; });
     if (juegos[g.modo]) juegos[g.modo].pintar();
@@ -3191,11 +3211,11 @@ function jugador(){
   // Otros juegos (juegos.js): el móvil enseña el que diga la pantalla principal.
   const enviar = (tema, m) => { if (cli) cli.publish(base+tema, JSON.stringify({id:yo.id, nombre:yo.nombre, ...m}), {qos:1}); };
   const apiJuegos = {yo, enviar, hola, holaPronto};
-  juegos.caballos = movilCaballos(apiJuegos); juegos.pinta = movilPinta(apiJuegos); juegos.trivial = movilTrivial(apiJuegos);
+  juegos.caballos = movilCaballos(apiJuegos); juegos.pinta = movilPinta(apiJuegos); juegos.trivial = movilTrivial(apiJuegos); juegos.quesitos = movilQuesitos(apiJuegos);
   function mostrarModo(m){
     if (juegos[modo] && m !== modo) juegos[modo].parar();
     modo = m; $('entrando').hidden = true;
-    $('juego').hidden = m !== 'bingo'; $('mCaballos').hidden = m !== 'caballos'; $('mPinta').hidden = m !== 'pinta'; $('mTrivial').hidden = m !== 'trivial';
+    $('juego').hidden = m !== 'bingo'; $('mCaballos').hidden = m !== 'caballos'; $('mPinta').hidden = m !== 'pinta'; $('mTrivial').hidden = m !== 'trivial'; $('mQuesitos').hidden = m !== 'quesitos';
     $('tituloMovil').textContent = m === 'bingo' ? '🎱 Tu cartón' : JUEGOS[m];
   }
   // Uno o dos cartones: solo se puede cambiar antes de que empiece la partida.

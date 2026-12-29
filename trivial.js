@@ -1,23 +1,27 @@
 'use strict';
-/* Trivial: todos contra todos y por puntos. Las preguntas están en preguntas.js, que solo carga la pantalla
+/* Preguntas rápidas: todos contra todos y por puntos (el trivial de tablero está en quesitos.js). Las preguntas están en preguntas.js, que solo carga la pantalla
    principal; a los móviles la respuesta correcta les llega cuando se acaba el tiempo. */
 new URLSearchParams(location.search).has('sala') || document.write('<script src="preguntas.js?v=2"><\/script>');
-JUEGOS.trivial = '🧠 Trivial';
+JUEGOS.trivial = '⚡ Preguntas rápidas';
 const FICHAS = ['▲','◆','●','■'];
 const lineaPuntos = (n, x) => { const li = crea('li'); li.append(crea('span', n), crea('b', x)); return li; };
 const porPuntos = puntos => Object.entries(puntos).sort((a,b) => b[1][1]-a[1][1]);
 const primeros = puntos => { const o = porPuntos(puntos); return o.length && o[0][1][1] > 0 ? o.filter(x => x[1][1] === o[0][1][1]).map(x => x[1][0]) : []; };
 const lemaFin = puntos => { const m = primeros(puntos); return !m.length ? '🏁 Fin del juego, sin aciertos' : '🏆 ' + (m.length > 1 ? 'Ganan ' : 'Gana ') + nombres(m); };
+function leerBanco(){
+  const malas = [];   // líneas de preguntas.js mal escritas: se saltan y se avisa
+  const lista = texto => texto.split('\n').filter(l => l.trim()).map(l => l.split('|').map(x => x.trim())).filter(l => l.length === 5 && l.every(Boolean) && new Set(l).size === 5 || !malas.push(l[0]));
+  const banco = Object.fromEntries(Object.entries(PREGUNTAS).map(([c,t]) => [c, lista(t)]).filter(x => x[1].length));
+  const temas = Object.fromEntries(Object.entries(PREGUNTAS_TEMA).map(([id,[c,t]]) => [id, [c, lista(t)]]));
+  return {malas, banco, temas};
+}
 
 /* ───────── TRIVIAL: pantalla ───────── */
 function hostTrivial(api){
   const {jugadores} = api, G = () => api.g().trivial, PAUSA = window.TRIVIAL_PAUSA || 8000, carga = Date.now();
   const nueva = (seg = 20, total = 10) => ({fase:'espera', seg, total, num:0, r:'', cat:'', q:'', ops:[], ok:-1, hasta:0, resp:{}, puntos:{}, bolsa:[], usadas:[]});
   api.g().trivial ||= nueva();
-  const malas = [];   // líneas de preguntas.js mal escritas: se saltan y se avisa
-  const lista = texto => texto.split('\n').filter(l => l.trim()).map(l => l.split('|').map(x => x.trim())).filter(l => l.length === 5 && l.every(Boolean) && new Set(l).size === 5 || !malas.push(l[0]));
-  const banco = Object.fromEntries(Object.entries(PREGUNTAS).map(([c,t]) => [c, lista(t)]).filter(x => x[1].length));
-  const temas = Object.fromEntries(Object.entries(PREGUNTAS_TEMA).map(([id,[c,t]]) => [id, [c, lista(t)]]));
+  const {malas, banco, temas} = leerBanco();
 
   function elegir(){   // va pasando por todas las categorías y no repite pregunta hasta gastar la categoría
     const t = G(), cats = {...banco}, tema = temas[temaPuesto];

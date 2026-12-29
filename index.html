@@ -221,12 +221,13 @@ button.saldar{display:inline-block;margin-top:4px;padding:3px 10px;font-size:.8r
 </main>
 
 <main id="player" hidden>
-  <h1 id="tituloMovil">🎱 Tu cartón</h1>
+  <h1 id="tituloMovil">🎉 Juegos en familia</h1>
   <form id="unirse" class="panel">
     <label for="nombre">¿Cómo te llamas?</label>
     <input id="nombre" maxlength="20" required autocomplete="off">
     <button>Entrar a jugar</button>
   </form>
+  <p id="entrando" class="panel" style="text-align:center" hidden>Entrando en la partida…</p>
   <div id="juego" hidden>
     <div id="estado">Esperando al presentador…</div>
     <div id="ultimo" hidden>Último número: <b></b></div>
@@ -3125,7 +3126,7 @@ function jugador(){
   const base = 'bingo15/' + sala + '/';
   const broker = BROKERS[Number(params.get('b'))] || BROKERS[0];
   const yo = leer('bingo-yo') || {id:codigo(10), nombre:''};
-  let cli, estado = null, mio = leer('bingo-carton-' + sala), ultimaCuenta = '', bloqueo, modo = 'bingo';
+  let cli, estado = null, mio = leer('bingo-carton-' + sala), ultimaCuenta = '', bloqueo, modo = '';  // sin modo hasta que la pantalla principal diga a qué se juega
   const juegos = {};
   if (mio && !mio.cartones) mio = {juego:mio.juego, cartones:[{filas:mio.filas, marcas:mio.marcas}]};
   const nuevoCarton = () => ({filas:crearCarton(), marcas:[]});
@@ -3139,7 +3140,7 @@ function jugador(){
     yo.nombre = $('nombre').value.trim();
     if (!yo.nombre) return;
     guardar('bingo-yo', yo);
-    $('unirse').hidden = true; mostrarModo('bingo');
+    $('unirse').hidden = true; $('entrando').hidden = false;
     despierto();
     cli = conectar(broker);
     cli.on('connect', () => { cli.subscribe([base+'estado', base+'privado/'+yo.id], {qos:1}); hola(); });
@@ -3173,7 +3174,7 @@ function jugador(){
   juegos.caballos = movilCaballos(apiJuegos); juegos.pinta = movilPinta(apiJuegos);
   function mostrarModo(m){
     if (juegos[modo] && m !== modo) juegos[modo].parar();
-    modo = m;
+    modo = m; $('entrando').hidden = true;
     $('juego').hidden = m !== 'bingo'; $('mCaballos').hidden = m !== 'caballos'; $('mPinta').hidden = m !== 'pinta';
     $('tituloMovil').textContent = m === 'bingo' ? '🎱 Tu cartón' : JUEGOS[m];
   }

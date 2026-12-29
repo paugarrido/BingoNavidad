@@ -234,7 +234,9 @@ function movilQuesitos(api){
     const carta = t.fase === 'pregunta' || sol;
     $('preguntaQMovil').hidden = !carta; $('preguntaQMovil').textContent = t.q;
     if (carta) $('preguntaQMovil').style.borderTop = '6px solid ' + CATS[t.cat].c;
-    $('miTableroQ').hidden = carta || t.fase === 'espera' || t.fase === 'cat' || rival;
+    // Mientras no juegas, el tablero no se mueve de su sitio y lo demás sale debajo. A quien juega se le quita para responder a gusto.
+    $('mQuesitos').classList.toggle('mira', !toca && t.fase !== 'espera');
+    $('miTableroQ').hidden = t.fase === 'espera' || toca && (carta || t.fase === 'cat');
     dibujarDestinos(pos, hecho < 0 || t.fase !== 'mueve' ? t.dest : t.dest.map((d,i) => i === hecho ? d : {...d, camino:[]}), toca ? 36 : 28);
     dibujarFichas(t.gente, t.fase === 'fin' ? '' : t.id);
     acciones.className = carta ? 'fichas' : '';

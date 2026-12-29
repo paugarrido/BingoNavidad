@@ -1,7 +1,7 @@
 'use strict';
 /* Preguntas rápidas: todos contra todos y por puntos (el trivial de tablero está en quesitos.js). Las preguntas están en preguntas.js, que solo carga la pantalla
    principal; a los móviles la respuesta correcta les llega cuando se acaba el tiempo. */
-new URLSearchParams(location.search).has('sala') || document.write('<script src="preguntas.js?v=2"><\/script>');
+new URLSearchParams(location.search).has('sala') || document.write('<script src="preguntas.js?v=3"><\/script>');
 JUEGOS.trivial = '⚡ Preguntas rápidas';
 const FICHAS = ['▲','◆','●','■'];
 const lineaPuntos = (n, x) => { const li = crea('li'); li.append(crea('span', n), crea('b', x)); return li; };

@@ -4,227 +4,226 @@
    Para añadir las vuestras, copia una línea dentro de la categoría que quieras y cámbiala. */
 const PREGUNTAS = {
 '🌍 Geografía': `
-¿Cuál es la capital de Portugal?|Lisboa|Oporto|Coímbra|Faro
-¿Cuál es el pico más alto de España?|Teide|Mulhacén|Aneto|Veleta
-¿Cuál es el río más largo de la península ibérica?|Tajo|Ebro|Duero|Guadalquivir
-¿Qué río pasa por Zaragoza?|Ebro|Tajo|Duero|Segura
-¿Qué río pasa por Sevilla?|Guadalquivir|Guadiana|Tajo|Júcar
-¿En qué ciudad está la Alhambra?|Granada|Córdoba|Sevilla|Málaga
-¿En qué ciudad está el acueducto romano más famoso de España?|Segovia|Ávila|Toledo|Burgos
-¿Cuál es la capital de Australia?|Canberra|Sídney|Melbourne|Perth
-¿Cuál es la capital de Canadá?|Ottawa|Toronto|Montreal|Vancouver
-¿Cuál es la capital de Italia?|Roma|Milán|Venecia|Florencia
-¿Cuál es la capital de Suiza?|Berna|Zúrich|Ginebra|Basilea
-¿Cuál es la capital de Turquía?|Ankara|Estambul|Esmirna|Antalya
-¿Cuál es el océano más grande del mundo?|Pacífico|Atlántico|Índico|Ártico
-¿Cuál es el país más grande del mundo?|Rusia|Canadá|China|Estados Unidos
-¿Cuál es el país más pequeño del mundo?|Ciudad del Vaticano|Mónaco|San Marino|Malta
-¿En qué continente está Egipto?|África|Asia|Europa|Oceanía
-¿En qué país está Machu Picchu?|Perú|Bolivia|México|Chile
-¿En qué país está la Torre de Pisa?|Italia|Francia|Grecia|España
-¿Cuál es la montaña más alta del mundo sobre el nivel del mar?|Everest|K2|Mont Blanc|Kilimanjaro
-¿Qué estrecho separa España de Marruecos?|Gibraltar|Bósforo|Magallanes|Bering
-¿Cuál es la isla más grande de las Baleares?|Mallorca|Menorca|Ibiza|Formentera
-¿Cuál de estas islas es canaria?|La Gomera|Cabrera|Formentera|Menorca
-¿Con qué país tiene España la frontera más larga?|Portugal|Francia|Andorra|Marruecos
-¿Qué cordillera separa España de Francia?|Pirineos|Alpes|Sierra Morena|Picos de Europa
-¿Cuál es la capital de Extremadura?|Mérida|Badajoz|Cáceres|Plasencia
-¿En qué provincia está Benidorm?|Alicante|Valencia|Murcia|Castellón
-¿En qué país está la ciudad de Marrakech?|Marruecos|Túnez|Argelia|Egipto
-¿Qué país tiene forma de bota?|Italia|Grecia|Croacia|Noruega
-¿Cuál es el desierto cálido más grande del mundo?|Sáhara|Gobi|Atacama|Kalahari
-¿Qué ciudad es famosa por sus canales y góndolas?|Venecia|Praga|Viena|Nápoles`,
+¿Cuál es la capital de Kazajistán?|Astaná|Almatý|Taskent|Biskek
+¿Cuál es la capital de Nueva Zelanda?|Wellington|Auckland|Christchurch|Hamilton
+¿Cuál es la capital de Myanmar?|Naipyidó|Rangún|Mandalay|Vientián
+¿Cuál es la capital de Nigeria?|Abuya|Lagos|Kano|Ibadán
+¿Cuál es la capital de Mongolia?|Ulán Bator|Astaná|Biskek|Lhasa
+¿Cuál es la capital de Burkina Faso?|Uagadugú|Bamako|Niamey|Cotonú
+¿Cuál es la capital de Eslovenia?|Liubliana|Zagreb|Bratislava|Sarajevo
+¿Cuál es el lago más profundo del mundo?|Baikal|Tanganica|Superior|Titicaca
+¿Qué país tiene más islas?|Suecia|Indonesia|Filipinas|Grecia
+¿Qué país está rodeado solo por países sin salida al mar?|Uzbekistán|Mongolia|Suiza|Paraguay
+¿Qué estrecho separa Sumatra de la península malaya?|Malaca|Sonda|Ormuz|Torres
+¿En qué provincia nace el Tajo?|Teruel|Cuenca|Guadalajara|Soria
+¿En qué provincia nace el Duero?|Soria|Burgos|León|Segovia
+¿Cuál es el pico más alto de la península ibérica?|Mulhacén|Aneto|Veleta|Torre de Cerredo
+¿Qué provincia española tiene más municipios?|Burgos|Salamanca|Barcelona|Zaragoza
+¿Cuál es la provincia española más extensa?|Badajoz|Cáceres|Ciudad Real|Zaragoza
+¿En qué país está Tombuctú?|Malí|Níger|Chad|Mauritania
+¿En qué país está la ciudad de Petra?|Jordania|Siria|Líbano|Egipto
+¿En qué país está Angkor Wat?|Camboya|Tailandia|Vietnam|Laos
+¿Cuál es la montaña más alta de África?|Kilimanjaro|Monte Kenia|Toubkal|Ras Dashen
+¿Cuál es la montaña más alta de América?|Aconcagua|Denali|Chimborazo|Huascarán
+Contando sus territorios, ¿qué país tiene más husos horarios?|Francia|Rusia|Estados Unidos|Reino Unido
+¿A qué provincia pertenece Llívia, rodeada por Francia?|Girona|Lleida|Huesca|Barcelona
+¿A qué provincia pertenece el condado de Treviño?|Burgos|Álava|La Rioja|Navarra
+¿Qué mar baña Venecia y Dubrovnik?|Adriático|Egeo|Tirreno|Mar Negro
+¿En qué país está la mayor parte del desierto de Atacama?|Chile|Perú|Bolivia|Argentina
+¿Cuál de estos países no tiene salida al mar?|Bolivia|Ecuador|Uruguay|Guatemala
+¿Cuál es la moneda de Polonia?|Esloti|Corona|Forinto|Leu
+¿Qué río pasa por Viena, Budapest y Belgrado?|Danubio|Rin|Elba|Vístula
+¿A qué reino pertenece Groenlandia?|Dinamarca|Noruega|Suecia|Reino Unido`,
 
 '🏛️ Historia': `
-¿En qué año llegó Colón a América?|1492|1482|1512|1592
-¿Cómo se llamaba una de las tres naves de Colón?|La Pinta|La Victoria|La Invencible|La Perla
-¿En qué año empezó la Guerra Civil española?|1936|1931|1939|1945
-¿En qué año aprobaron los españoles la Constitución actual?|1978|1975|1982|1986
-¿Qué reina se casó con Fernando el Católico en 1469?|Isabel de Castilla|Juana la Loca|María Tudor|Isabel II
-¿Quién fue el primer ser humano en pisar la Luna?|Neil Armstrong|Buzz Aldrin|Yuri Gagarin|Michael Collins
-¿En qué año llegó el ser humano a la Luna?|1969|1959|1975|1981
-¿En qué año cayó el Muro de Berlín?|1989|1979|1991|1985
-¿En qué año terminó la Segunda Guerra Mundial?|1945|1939|1918|1950
-¿En qué año empezó la Primera Guerra Mundial?|1914|1918|1905|1939
-¿Qué civilización construyó las pirámides de Guiza?|La egipcia|La romana|La maya|La griega
-¿Qué volcán sepultó Pompeya?|Vesubio|Etna|Teide|Estrómboli
-¿Qué pueblo construyó el Coliseo?|Los romanos|Los griegos|Los fenicios|Los vikingos
-¿Quién era Cleopatra?|Una reina de Egipto|Una diosa griega|Una emperatriz romana|Una poetisa persa
-¿Qué revolución empezó en 1789?|La francesa|La rusa|La mexicana|La cubana
-¿Quién fue derrotado en Waterloo?|Napoleón|Julio César|Nelson|Carlomagno
-¿En qué ciudad mataron al presidente Kennedy?|Dallas|Nueva York|Washington|Chicago
-¿Qué barco se hundió en 1912 tras chocar con un iceberg?|Titanic|Lusitania|Bismarck|Britannic
-¿Quién completó la primera vuelta al mundo que inició Magallanes?|Elcano|Pizarro|Colón|Cortés
-¿Qué conquistador derrotó al Imperio azteca?|Hernán Cortés|Francisco Pizarro|Núñez de Balboa|Orellana
-¿En qué año se celebró la Expo de Sevilla?|1992|1982|1998|2008
-¿Quién fue el primer presidente del Gobierno de la democracia actual?|Adolfo Suárez|Felipe González|José María Aznar|Manuel Fraga
-¿Qué moneda tenía España antes del euro?|La peseta|El escudo|El franco|La lira
-¿En qué año entraron en circulación los billetes de euro?|2002|1999|2005|1995
-¿Quién fue el primer presidente de Estados Unidos?|George Washington|Abraham Lincoln|Thomas Jefferson|John Adams
-¿Con qué rey de Francia estaba casada María Antonieta?|Luis XVI|Luis XIV|Enrique IV|Francisco I
-¿Qué líder luchó sin violencia por la independencia de la India?|Gandhi|Mandela|Nehru|Buda
-¿En qué país nació Nelson Mandela?|Sudáfrica|Kenia|Nigeria|Etiopía
-¿En qué material escribían los antiguos egipcios?|Papiro|Plástico|Cartón|Cartulina
-¿Qué pueblo del norte viajaba en barcos llamados drakkar?|Los vikingos|Los íberos|Los hunos|Los persas`,
+¿En qué año cayó el Imperio romano de Occidente?|476|410|395|527
+¿En qué año cayó Constantinopla en manos otomanas?|1453|1492|1204|1517
+¿En qué año fue la batalla de las Navas de Tolosa?|1212|1085|1340|1492
+¿Qué rey visigodo fue derrotado en Guadalete en 711?|Rodrigo|Recaredo|Leovigildo|Witiza
+¿Quién fue el primer emperador romano?|Augusto|Julio César|Nerón|Tiberio
+¿Qué emperador romano nació en Itálica, junto a Sevilla?|Trajano|Nerón|Constantino|Calígula
+¿En qué año fue la batalla de Trafalgar?|1805|1808|1798|1812
+¿En qué ciudad se aprobó la Constitución de «la Pepa»?|Cádiz|Madrid|Sevilla|Bayona
+¿Quién fue el último rey de España de la casa de Austria?|Carlos II|Felipe IV|Felipe III|Carlos I
+¿Quién fue el primer rey Borbón de España?|Felipe V|Fernando VI|Carlos III|Luis I
+¿En qué año perdió España Cuba y Filipinas?|1898|1868|1874|1909
+¿A qué guerra puso fin la Paz de Westfalia?|Los Treinta Años|Los Cien Años|Sucesión española|Las napoleónicas
+¿Qué rey de España era de la casa de Saboya?|Amadeo I|José I|Alfonso XII|Carlos IV
+¿Quién fue el primer presidente de la Primera República española?|Figueras|Pi y Margall|Salmerón|Castelar
+¿Quién presidía la República durante la Guerra Civil?|Manuel Azaña|Alcalá-Zamora|Juan Negrín|Largo Caballero
+¿Quién mató al archiduque Francisco Fernando en 1914?|Gavrilo Princip|Leon Czolgosz|François Ravaillac|Lee Harvey Oswald
+¿En qué mes de 1944 fue el desembarco de Normandía?|Junio|Mayo|Agosto|Abril
+¿Qué máquina de cifrado nazi ayudó a descifrar Alan Turing?|Enigma|Colossus|Ultra|Púrpura
+¿A qué emperador inca capturó Pizarro en Cajamarca?|Atahualpa|Moctezuma|Huáscar|Cuauhtémoc
+¿Qué mujer reinó como faraón y levantó el templo de Deir el-Bahari?|Hatshepsut|Nefertiti|Cleopatra|Nefertari
+¿Cuántos años duró la guerra de los Cien Años?|116|100|99|130
+¿Qué esposa de Enrique VIII era hija de los Reyes Católicos?|Catalina de Aragón|Ana Bolena|Juana Seymour|Catalina Parr
+¿Quién se proclamó primer califa de Córdoba en 929?|Abderramán III|Almanzor|Alhakén II|Abderramán I
+¿Qué dinastía levantó la mayor parte de la Gran Muralla que hoy se ve?|Ming|Qing|Han|Tang
+¿Qué rey inglés firmó la Carta Magna en 1215?|Juan sin Tierra|Ricardo Corazón de León|Enrique II|Eduardo I
+¿Con qué rey estalló el motín de Esquilache?|Carlos III|Carlos IV|Fernando VI|Felipe V
+¿Cómo se llamaba el avión que lanzó la bomba de Hiroshima?|Enola Gay|Bockscar|Memphis Belle|Spirit of St. Louis
+¿En qué año se disolvió la Unión Soviética?|1991|1989|1993|1985
+¿Quién lideró la revolución de los esclavos de Haití?|Toussaint Louverture|Simón Bolívar|José Martí|Frantz Fanon
+¿En qué batalla aplastó Aníbal a Roma en 216 a. C.?|Cannas|Zama|Accio|Farsalia`,
 
 '🔬 Ciencia y naturaleza': `
-¿Cuál es el planeta más grande del sistema solar?|Júpiter|Saturno|Neptuno|La Tierra
-¿Cuál es el planeta más cercano al Sol?|Mercurio|Venus|Marte|La Tierra
-¿Qué planeta se conoce como el planeta rojo?|Marte|Venus|Júpiter|Mercurio
-¿Cuál es el animal más grande del mundo?|La ballena azul|El elefante africano|El tiburón ballena|El calamar gigante
-¿Cuál es el animal terrestre más rápido?|El guepardo|El león|El caballo|El galgo
-¿Cuál es el animal más alto?|La jirafa|El elefante|El avestruz|El camello
-¿Cuántas patas tiene una araña?|8|6|10|12
-¿Cuántas patas tiene una hormiga?|6|8|4|10
-¿Cuántos corazones tiene un pulpo?|3|1|2|5
-¿Qué animal es un mamífero que vuela?|El murciélago|El pingüino|El avestruz|El pez volador
-¿Cuál es el símbolo químico del oro?|Au|Ag|Or|Fe
-¿Cuál es el símbolo químico del hierro?|Fe|Hi|Ir|Au
-¿Qué gas necesitamos respirar para vivir?|Oxígeno|Helio|Dióxido de carbono|Hidrógeno
-¿Qué gas es el más abundante en el aire?|Nitrógeno|Oxígeno|Dióxido de carbono|Helio
-¿De qué está hecha el agua?|Hidrógeno y oxígeno|Hidrógeno y carbono|Oxígeno y nitrógeno|Helio y oxígeno
-¿A cuántos grados hierve el agua al nivel del mar?|100 °C|90 °C|80 °C|120 °C
-¿Cuál es el órgano más grande del cuerpo humano?|La piel|El hígado|El corazón|El cerebro
-¿Cuál es el hueso más largo del cuerpo?|El fémur|La tibia|El húmero|La clavícula
-¿Cuántos huesos tiene aproximadamente un adulto?|206|106|306|406
-¿Cuántos dientes tiene un adulto, con las muelas del juicio?|32|28|30|36
-¿Qué órgano bombea la sangre?|El corazón|El pulmón|El hígado|El riñón
-¿Qué científico formuló la teoría de la relatividad?|Einstein|Newton|Galileo|Darwin
-¿A quién se asocia con la caída de una manzana?|Newton|Einstein|Pasteur|Edison
-¿Quién descubrió la penicilina?|Alexander Fleming|Louis Pasteur|Marie Curie|Ramón y Cajal
-¿Por qué ganó el Nobel Ramón y Cajal?|Por estudiar el sistema nervioso|Por inventar la vacuna|Por descubrir un planeta|Por una novela
-¿Qué estudia un ornitólogo?|Las aves|Los insectos|Los huesos|Las rocas
-¿Cómo se llama la cría de la vaca?|Ternero|Potro|Cordero|Lechón
-¿De qué se alimentan sobre todo los koalas?|Eucalipto|Bambú|Peces|Plátanos
-¿Qué insecto fabrica la miel?|La abeja|La avispa|La hormiga|La mosca
-¿Cuánto tarda la Tierra en dar una vuelta al Sol?|Un año|Un día|Un mes|Una semana`,
+¿Cuál es el símbolo químico del wolframio?|W|Wo|Tu|Wf
+¿Cuál es el símbolo químico del potasio?|K|P|Po|Pt
+¿Cuál es el símbolo químico del sodio?|Na|So|S|Sd
+¿Qué metal es líquido a 20 °C?|Mercurio|Galio|Plomo|Estaño
+¿Qué planeta gira prácticamente tumbado?|Urano|Neptuno|Saturno|Venus
+¿Qué planeta tarda más en girar sobre sí mismo que en rodear el Sol?|Venus|Mercurio|Marte|Urano
+¿Cuál es la luna más grande del sistema solar?|Ganímedes|Titán|Calisto|Europa
+¿Cuál es el hueso más pequeño del cuerpo?|El estribo|El yunque|El martillo|El coxis
+¿Qué órgano produce la insulina?|El páncreas|El hígado|El riñón|El bazo
+¿Qué grupo es el donante universal de glóbulos rojos?|0 negativo|AB positivo|A positivo|0 positivo
+¿Cuántos cromosomas tiene una célula humana normal?|46|23|48|44
+¿Qué partícula confirmó el CERN en 2012?|El bosón de Higgs|El neutrino|El gluon|El positrón
+¿Quién publicó la tabla periódica en 1869?|Mendeléyev|Lavoisier|Dalton|Bohr
+¿A cuántos km por segundo viaja la luz, aproximadamente?|300.000|150.000|1.000.000|30.000
+¿En qué unidad se mide la resistencia eléctrica?|Ohmio|Voltio|Amperio|Vatio
+¿Qué enfermedad causa la falta de vitamina C?|Escorbuto|Raquitismo|Beriberi|Pelagra
+¿Cuál de estos mamíferos pone huevos?|Ornitorrinco|Canguro|Armadillo|Oso hormiguero
+¿Qué animal hace las cacas con forma de cubo?|El wómbat|El koala|El tejón|El castor
+¿De qué color es la sangre del pulpo?|Azul|Verde|Roja|Amarilla
+¿Qué gas forma casi toda la atmósfera de Venus?|Dióxido de carbono|Nitrógeno|Metano|Hidrógeno
+¿En qué capa de la atmósfera está la capa de ozono?|Estratosfera|Troposfera|Mesosfera|Termosfera
+¿Cuál es el mineral más blando de la escala de Mohs?|Talco|Yeso|Calcita|Cuarzo
+¿Cuál de estos números es primo?|97|91|87|93
+¿Cuál es la raíz cuadrada de 196?|14|13|16|12
+¿Quién ganó el Nobel en dos ciencias distintas?|Marie Curie|Albert Einstein|Niels Bohr|Rosalind Franklin
+¿Quién creó la vacuna de la viruela?|Edward Jenner|Louis Pasteur|Alexander Fleming|Robert Koch
+¿Cuál es la estrella más cercana después del Sol?|Próxima Centauri|Sirio|Betelgeuse|Vega
+¿Qué estudia la micología?|Los hongos|Las hormigas|Los músculos|Los musgos
+¿Qué parte del encéfalo controla sobre todo el equilibrio?|El cerebelo|El hipotálamo|La amígdala|El hipocampo
+¿A cuántos grados Celsius está, más o menos, el cero absoluto?|−273|−100|−459|−196`,
 
 '🎨 Arte y literatura': `
-¿Quién escribió «Don Quijote de la Mancha»?|Miguel de Cervantes|Lope de Vega|Francisco de Quevedo|Calderón de la Barca
-¿Cómo se llama el escudero de don Quijote?|Sancho Panza|Lázaro|Ciutti|Dulcinea
-¿Cómo se llama el caballo de don Quijote?|Rocinante|Babieca|Bucéfalo|Platero
-¿Cómo se llamaba el caballo del Cid?|Babieca|Rocinante|Pegaso|Bucéfalo
-¿Quién pintó el «Guernica»?|Pablo Picasso|Salvador Dalí|Joan Miró|Francisco de Goya
-¿Quién pintó «Las meninas»?|Velázquez|Goya|El Greco|Murillo
-¿Quién pintó «La Gioconda»?|Leonardo da Vinci|Miguel Ángel|Rafael|Botticelli
-¿Quién pintó «La noche estrellada»?|Van Gogh|Monet|Picasso|Dalí
-¿Qué pintor es famoso por sus relojes blandos?|Salvador Dalí|Joan Miró|Pablo Picasso|Joaquín Sorolla
-¿Quién pintó «El grito»?|Edvard Munch|Gustav Klimt|Van Gogh|Paul Cézanne
-¿En qué ciudad está el Museo del Prado?|Madrid|Barcelona|Bilbao|Valencia
-¿En qué ciudad está el Museo del Louvre?|París|Londres|Roma|Bruselas
-¿Qué arquitecto diseñó la Sagrada Familia?|Antoni Gaudí|Santiago Calatrava|Rafael Moneo|Norman Foster
-¿Quién esculpió el «David» de mármol más famoso, que está en Florencia?|Miguel Ángel|Rodin|Leonardo da Vinci|Fidias
-¿Quién escribió «Romeo y Julieta»?|William Shakespeare|Charles Dickens|Oscar Wilde|Molière
-¿Quién escribió «Cien años de soledad»?|Gabriel García Márquez|Mario Vargas Llosa|Pablo Neruda|Jorge Luis Borges
-¿Quién escribió «La casa de Bernarda Alba»?|Federico García Lorca|Antonio Machado|Valle-Inclán|Benito Pérez Galdós
-¿Qué animal es Platero?|Un burro|Un perro|Un caballo|Un gato
-¿Quién escribió «Platero y yo»?|Juan Ramón Jiménez|Rafael Alberti|Miguel Hernández|Gustavo Adolfo Bécquer
-¿Quién escribió la saga de «Harry Potter»?|J. K. Rowling|J. R. R. Tolkien|Suzanne Collins|Roald Dahl
-¿Quién escribió «El señor de los anillos»?|J. R. R. Tolkien|C. S. Lewis|George R. R. Martin|J. K. Rowling
-¿Quién escribió «El principito»?|Antoine de Saint-Exupéry|Julio Verne|Victor Hugo|Alejandro Dumas
-¿Quién escribió «La vuelta al mundo en ochenta días»?|Julio Verne|H. G. Wells|Mark Twain|Emilio Salgari
-¿Qué detective vive en Baker Street?|Sherlock Holmes|Hércules Poirot|Pepe Carvalho|Miss Marple
-¿Quién creó a Hércules Poirot?|Agatha Christie|Arthur Conan Doyle|Edgar Allan Poe|Stephen King
-¿Qué le crecía a Pinocho al mentir?|La nariz|Las orejas|Los pies|El pelo
-¿Qué perdió Cenicienta al salir del baile?|Un zapato|Un anillo|La corona|Un guante
-¿Quién dibujó a Mortadelo y Filemón?|Ibáñez|Quino|Hergé|Escobar
-¿Quién creó a Mafalda?|Quino|Ibáñez|Uderzo|Forges
-¿Qué colores mezclas para obtener verde?|Azul y amarillo|Rojo y azul|Rojo y amarillo|Negro y blanco`,
+¿Quién escribió «La Regenta»?|Clarín|Benito Pérez Galdós|Emilia Pardo Bazán|Juan Valera
+¿Quién escribió «Fortunata y Jacinta»?|Benito Pérez Galdós|Clarín|Pío Baroja|Blasco Ibáñez
+¿Quién escribió «Luces de bohemia»?|Valle-Inclán|García Lorca|Jacinto Benavente|Buero Vallejo
+¿Quién escribió «El árbol de la ciencia»?|Pío Baroja|Miguel de Unamuno|Azorín|Antonio Machado
+¿Quién escribió «Nada», ganadora del primer Nadal?|Carmen Laforet|Ana María Matute|Carmen Martín Gaite|Mercè Rodoreda
+¿Quién escribió «La familia de Pascual Duarte»?|Camilo José Cela|Miguel Delibes|Sánchez Ferlosio|Torrente Ballester
+¿Quién escribió «Los santos inocentes»?|Miguel Delibes|Camilo José Cela|Juan Marsé|Francisco Umbral
+¿Quién escribió «Niebla», a la que llamó «nivola»?|Miguel de Unamuno|Pío Baroja|Azorín|Ortega y Gasset
+¿Quién escribió «Crimen y castigo»?|Dostoyevski|Tolstói|Chéjov|Gógol
+¿Quién escribió el «Ulises» que transcurre en Dublín?|James Joyce|Samuel Beckett|Virginia Woolf|Oscar Wilde
+¿Cómo se llama el protagonista de «La metamorfosis»?|Gregor Samsa|Josef K.|Hans Castorp|Harry Haller
+¿Quién escribió «Un mundo feliz»?|Aldous Huxley|George Orwell|Ray Bradbury|Isaac Asimov
+¿Quién escribió «Rayuela»?|Julio Cortázar|Jorge Luis Borges|Ernesto Sabato|Carlos Fuentes
+¿Quién escribió «Pedro Páramo»?|Juan Rulfo|Octavio Paz|Carlos Fuentes|Mario Vargas Llosa
+¿Quién escribió «Moby Dick»?|Herman Melville|Jack London|Joseph Conrad|Mark Twain
+¿Quién escribió «Frankenstein»?|Mary Shelley|Bram Stoker|Edgar Allan Poe|Emily Brontë
+¿Quién escribió «Cumbres borrascosas»?|Emily Brontë|Charlotte Brontë|Jane Austen|George Eliot
+¿Quién pintó «El jardín de las delicias»?|El Bosco|Brueghel el Viejo|Durero|Van Eyck
+¿Quién pintó «La ronda de noche»?|Rembrandt|Vermeer|Rubens|Frans Hals
+¿Quién pintó «La joven de la perla»?|Vermeer|Rembrandt|Rubens|Van Dyck
+¿Quién pintó «El matrimonio Arnolfini»?|Jan van Eyck|Van der Weyden|Hans Memling|El Bosco
+¿Quién pintó «El nacimiento de Venus», con la diosa en una concha?|Botticelli|Tiziano|Rafael|Tintoretto
+¿Quién pintó «La balsa de la Medusa»?|Géricault|Delacroix|Jacques-Louis David|Ingres
+¿Quién pintó «El beso» cubierto de pan de oro?|Gustav Klimt|Egon Schiele|Alfons Mucha|Oskar Kokoschka
+¿En qué ciudad está «El entierro del conde de Orgaz»?|Toledo|Madrid|Sevilla|Valladolid
+¿Quién esculpió «El pensador»?|Rodin|Bernini|Canova|Brancusi
+¿Quién esculpió el «Éxtasis de santa Teresa»?|Bernini|Miguel Ángel|Donatello|Canova
+¿Quién diseñó el Guggenheim de Bilbao?|Frank Gehry|Norman Foster|Rafael Moneo|Santiago Calatrava
+¿Quién pintó «Nighthawks», el bar de noche con trasnochadores?|Edward Hopper|Andy Warhol|Mark Rothko|Jackson Pollock
+¿Quién hizo la cúpula de la catedral de Florencia?|Brunelleschi|Bramante|Miguel Ángel|Alberti`,
 
 '⚽ Deportes': `
-¿Cuántos jugadores de un equipo empiezan en el campo en fútbol?|11|10|9|12
-¿Cuántos jugadores tiene en pista un equipo de baloncesto?|5|6|7|4
-¿En qué año ganó España su primer Mundial masculino de fútbol?|2010|2006|2008|2014
-¿Quién marcó el gol de España en la final del Mundial de 2010?|Andrés Iniesta|Fernando Torres|David Villa|Xavi Hernández
-¿En qué país se jugó el Mundial masculino de fútbol de 2010?|Sudáfrica|Brasil|Alemania|Japón
-¿En qué año ganó España su primer Mundial femenino de fútbol?|2023|2019|2015|2011
-¿En qué ciudad fueron los Juegos Olímpicos de 1992?|Barcelona|Madrid|Sevilla|Atlanta
-¿Cada cuántos años se celebran los Juegos Olímpicos de verano?|4|2|3|5
-¿Cuántos anillos tiene la bandera olímpica?|5|4|6|7
-¿Qué torneo ganó Rafa Nadal 14 veces?|Roland Garros|Wimbledon|US Open|Open de Australia
-¿Sobre qué superficie se juega Wimbledon?|Hierba|Tierra batida|Cemento|Moqueta
-¿Con qué deporte se hizo famoso Michael Jordan?|Baloncesto|Boxeo|Atletismo|Tenis
-¿Qué deporte practicaba Pau Gasol?|Baloncesto|Balonmano|Fútbol|Waterpolo
-¿Cuántos Tours de Francia ganó Miguel Induráin?|5|3|4|7
-¿De qué color es el maillot del líder del Tour de Francia?|Amarillo|Rojo|Verde|Rosa
-¿En qué deporte destacó Fernando Alonso?|Fórmula 1|Motociclismo|Ciclismo|Golf
-¿En qué deporte destacó Carolina Marín?|Bádminton|Tenis|Natación|Judo
-¿En qué deporte destacó Mireia Belmonte?|Natación|Gimnasia|Atletismo|Esgrima
-¿En qué deporte destacó Usain Bolt?|Atletismo|Natación|Boxeo|Fútbol
-¿Cuánto dura un partido de fútbol sin prórroga ni descuento?|90 minutos|80 minutos|60 minutos|100 minutos
-¿Cuántos puntos vale un triple en baloncesto?|3|2|1|4
-¿Cuántos kilómetros mide aproximadamente un maratón?|42|21|35|50
-¿En qué deporte se hace un «hoyo en uno»?|Golf|Billar|Bolos|Tenis
-¿Cuántos bolos hay que tirar para hacer un pleno en la bolera?|10|9|12|8
-¿Qué pieza de ajedrez se mueve en forma de L?|El caballo|El alfil|La torre|El rey
-¿Qué pieza hay que atrapar para ganar al ajedrez?|El rey|La dama|La torre|El peón
-¿En qué deporte se usa un kimono y un tatami?|Judo|Boxeo|Esgrima|Halterofilia
-¿En qué ciudad juega el Athletic Club?|Bilbao|Madrid|San Sebastián|Vitoria
-¿En qué ciudad juega el Real Betis?|Sevilla|Málaga|Córdoba|Cádiz
-¿Qué tarjeta expulsa directamente a un futbolista?|La roja|La amarilla|La azul|La negra`,
+¿En qué país se jugó el primer Mundial de fútbol, en 1930?|Uruguay|Brasil|Italia|Francia
+¿Quién marcó 13 goles en un solo Mundial, el de 1958?|Just Fontaine|Gerd Müller|Pelé|Eusebio
+¿A quién ganó España la final de la Eurocopa de 1964?|Unión Soviética|Italia|Hungría|Yugoslavia
+¿Quién marcó el gol de la final de la Eurocopa de 2008?|Fernando Torres|David Villa|Andrés Iniesta|David Silva
+¿Qué club ganó la Copa de Europa de 1979 y la de 1980?|Nottingham Forest|Liverpool|Aston Villa|Hamburgo
+¿En qué Eurocopa lanzó Panenka su famoso penalti?|1976|1980|1972|1968
+¿Qué español ganó el Balón de Oro en 1960?|Luis Suárez|Paco Gento|Amancio|Zarra
+¿Qué portero ganó el Balón de Oro?|Lev Yashin|Gianluigi Buffon|Iker Casillas|Dino Zoff
+¿Quién ganó cuatro oros en los Juegos de Berlín de 1936?|Jesse Owens|Carl Lewis|Paavo Nurmi|Emil Zátopek
+¿En qué Juegos logró Nadia Comaneci el primer 10?|Montreal 1976|Múnich 1972|Moscú 1980|Los Ángeles 1984
+¿Cuántos oros ganó Michael Phelps en Pekín 2008?|8|7|6|9
+¿Cuánto mide exactamente un maratón?|42,195 km|42,500 km|41,195 km|42,915 km
+¿Quién fue el primer español en ganar el Tour de Francia?|Bahamontes|Luis Ocaña|Perico Delgado|Miguel Induráin
+¿Cómo es el maillot de la montaña del Tour?|Blanco con lunares rojos|Verde|Blanco|Rojo con lunares blancos
+¿De qué color es el maillot del líder del Giro de Italia?|Rosa|Amarillo|Azul|Rojo
+¿Cuál es la tacada máxima habitual en snooker?|147|180|100|200
+¿Cuál es la máxima puntuación con tres dardos?|180|150|170|200
+¿Cuántos puntos tiene una partida perfecta de bolos en la bolera?|300|200|250|400
+¿Cuántos jugadores por equipo hay en el campo en rugby union?|15|13|11|14
+¿Cuántos puntos vale un ensayo en rugby union?|5|3|7|6
+¿Cuántos jugadores por equipo hay en el agua en un partido olímpico de waterpolo?|7|6|5|8
+¿Cuántos jugadores por equipo hay en pista en balonmano, con el portero?|7|6|5|8
+¿Cuántos Mundiales de motociclismo ganó Ángel Nieto?|13|11|10|15
+¿En qué deporte ganó Miriam Blasco el oro en Barcelona 92?|Judo|Vela|Natación|Atletismo
+¿En qué prueba ganó Fermín Cacho el oro en Barcelona 92?|1.500 metros|800 metros|5.000 metros|3.000 obstáculos
+¿Qué equipo ganó la Liga española 1999-2000?|Deportivo|Valencia|Barcelona|Real Madrid
+¿Qué equipo ganó la primera Liga española, en 1929?|Barcelona|Real Madrid|Athletic Club|Real Unión
+¿Quién ganó los cuatro Grand Slam y el oro olímpico en 1988?|Steffi Graf|Martina Navratilova|Monica Seles|Chris Evert
+¿Con qué equipo ganó Bill Russell 11 anillos de la NBA?|Boston Celtics|Los Angeles Lakers|New York Knicks|Chicago Bulls
+¿Contra quién peleó Ali en el «Thrilla in Manila»?|Joe Frazier|George Foreman|Sonny Liston|Ken Norton`,
 
 '🎬 Espectáculos': `
-¿Quién dirigió «Todo sobre mi madre»?|Pedro Almodóvar|Alejandro Amenábar|Fernando Trueba|Santiago Segura
-¿Quién dirigió «Tiburón» y «E. T.»?|Steven Spielberg|George Lucas|James Cameron|Tim Burton
-¿Quién dirigió y protagonizó «Torrente»?|Santiago Segura|Álex de la Iglesia|José Mota|Paco León
-¿Quién dirigió «Los otros»?|Alejandro Amenábar|Pedro Almodóvar|Juan Antonio Bayona|Luis García Berlanga
-¿Qué actor interpretó a Jack en «Titanic»?|Leonardo DiCaprio|Brad Pitt|Tom Cruise|Johnny Depp
-¿Cómo se llama el vaquero de «Toy Story»?|Woody|Buzz|Andy|Rex
-¿Cómo se llama el pez payaso al que busca su padre en la película de Pixar?|Nemo|Dory|Marlin|Flounder
-¿Cómo se llama el padre de Simba en «El rey león»?|Mufasa|Scar|Rafiki|Pumba
-¿Cómo se llama la hermana de Elsa en «Frozen»?|Anna|Olaf|Bella|Ariel
-¿De qué color es Shrek?|Verde|Azul|Rojo|Morado
-¿Quién es el padre de Luke Skywalker?|Darth Vader|Obi-Wan Kenobi|Han Solo|Yoda
-¿Qué famoso agente tiene el número 007?|James Bond|Jason Bourne|Ethan Hunt|Anacleto
-¿De qué ciudad es el grupo The Beatles?|Liverpool|Londres|Mánchester|Dublín
-¿Quién era el cantante de Queen?|Freddie Mercury|David Bowie|Mick Jagger|Elton John
-¿A quién llamaban «el rey del pop»?|Michael Jackson|Elvis Presley|Prince|Madonna
-¿Quién canta «Mediterráneo»?|Joan Manuel Serrat|Joaquín Sabina|Víctor Manuel|Raphael
-¿Quién canta «19 días y 500 noches»?|Joaquín Sabina|Joan Manuel Serrat|Alejandro Sanz|Miguel Ríos
-¿Quién canta «Corazón partío»?|Alejandro Sanz|David Bisbal|Pablo Alborán|Enrique Iglesias
-¿De qué país es Shakira?|Colombia|México|Venezuela|Argentina
-¿Qué grupo cantaba «Hijo de la Luna»?|Mecano|Alaska y Dinarama|Nacha Pop|Presuntos Implicados
-¿Qué grupo sueco cantaba «Dancing Queen» y «Mamma Mia»?|ABBA|Roxette|Boney M.|Europe
-¿Con qué canción ganó Massiel Eurovisión en 1968?|La, la, la|Vivo cantando|Eres tú|Bailar pegados
-¿Cuántas cuerdas tiene una guitarra española?|6|4|5|8
-¿Cuántas teclas tiene un piano normal?|88|66|100|72
-¿Dónde vive Bob Esponja?|En una piña|En una concha|En una roca|En un barco
-¿De qué color es la piel de Los Simpson?|Amarilla|Azul|Verde|Naranja
-¿De qué color son los pitufos?|Azules|Verdes|Amarillos|Rojos
-¿Qué robaba la banda en la primera temporada de «La casa de papel»?|La Fábrica de Moneda y Timbre|El Museo del Prado|El Congreso|Un casino
-¿Cómo se llama el conserje original de «Aquí no hay quien viva»?|Emilio|Juan|Paco|Mariano
-¿Cómo se llama el hermano pequeño de Peppa Pig?|George|Pedro|Danny|Freddy`
+¿Quién dirigió «El verdugo»?|Luis García Berlanga|Juan Antonio Bardem|Luis Buñuel|Carlos Saura
+¿Quién dirigió «Viridiana»?|Luis Buñuel|Carlos Saura|Luis García Berlanga|Víctor Erice
+¿Qué película dio a España su primer Óscar de habla no inglesa?|Volver a empezar|Belle Époque|Todo sobre mi madre|Mar adentro
+¿Quién dirigió «Belle Époque»?|Fernando Trueba|José Luis Garci|Pedro Almodóvar|Bigas Luna
+¿Cuál fue la primera película en ganar 11 Óscar?|Ben-Hur|Lo que el viento se llevó|West Side Story|El padrino
+¿Cómo se apellida el dueño del motel de «Psicosis»?|Bates|Torrance|Myers|Voorhees
+¿Cómo se llama el hotel de «El resplandor»?|Overlook|Bates|Grand Budapest|Continental
+¿Cómo se llama el ordenador de «2001: Una odisea del espacio»?|HAL 9000|Skynet|Madre|WOPR
+¿Quién dirigió «Blade Runner» (1982)?|Ridley Scott|James Cameron|Stanley Kubrick|David Lynch
+¿Quién dirigió «El séptimo sello»?|Ingmar Bergman|Andréi Tarkovski|Carl Dreyer|Akira Kurosawa
+¿Quién dirigió «La dolce vita»?|Federico Fellini|Luchino Visconti|Vittorio De Sica|Antonioni
+¿Quién compuso la música de «El bueno, el feo y el malo»?|Ennio Morricone|John Williams|Nino Rota|Hans Zimmer
+¿Quién compuso la música de «El padrino»?|Nino Rota|Ennio Morricone|Henry Mancini|Bernard Herrmann
+¿Quién hace de Vito Corleone joven en «El padrino II»?|Robert De Niro|Al Pacino|James Caan|Joe Pesci
+¿Qué actriz ganó cuatro Óscar a la mejor actriz?|Katharine Hepburn|Meryl Streep|Ingrid Bergman|Bette Davis
+¿Quién compuso «La flauta mágica»?|Mozart|Verdi|Rossini|Wagner
+¿Quién compuso la ópera «Carmen»?|Georges Bizet|Manuel de Falla|Verdi|Puccini
+¿Qué ópera dejó Puccini sin terminar?|Turandot|Tosca|La bohème|Madama Butterfly
+¿Quién compuso «El amor brujo»?|Manuel de Falla|Isaac Albéniz|Enrique Granados|Joaquín Turina
+¿Quién compuso el «Concierto de Aranjuez»?|Joaquín Rodrigo|Manuel de Falla|Francisco Tárrega|Isaac Albéniz
+¿Quién compuso «Las cuatro estaciones»?|Vivaldi|Bach|Händel|Corelli
+¿Cuántas sinfonías terminó Beethoven?|9|7|5|12
+¿Qué disco de Pink Floyd tiene un prisma en la portada?|The Dark Side of the Moon|The Wall|Animals|Wish You Were Here
+¿En qué disco de Queen está «Bohemian Rhapsody»?|A Night at the Opera|Innuendo|The Game|News of the World
+¿Qué batería de Nirvana fundó Foo Fighters?|Dave Grohl|Krist Novoselic|Taylor Hawkins|Lars Ulrich
+¿Quién era el batería de los Beatles antes de Ringo Starr?|Pete Best|Stuart Sutcliffe|Brian Epstein|Keith Moon
+¿Qué país ganó el primer Festival de Eurovisión, en 1956?|Suiza|Francia|Italia|Países Bajos
+¿Cuántos países empataron como ganadores de Eurovisión en 1969?|4|2|3|5
+¿Qué alias usa Walter White en «Breaking Bad»?|Heisenberg|Einstein|Oppenheimer|Escobar
+¿Quién dirigió «Los siete samuráis»?|Akira Kurosawa|Yasujiro Ozu|Hayao Miyazaki|Takeshi Kitano`
 };
 
-// Se mezclan con las demás cuando está puesta esa temática.
+// Se mezclan con las demás cuando está puesta esa temática (en Preguntas rápidas).
 const PREGUNTAS_TEMA = {
 navidad: ['🎄 Navidad', `
-¿Qué día se celebra la lotería de Navidad en España?|22 de diciembre|24 de diciembre|25 de diciembre|6 de enero
-¿Cómo se llama el primer premio de la lotería de Navidad?|El Gordo|El Niño|La Primitiva|El Pleno
-¿Quiénes cantan los números de la lotería de Navidad?|Los niños de San Ildefonso|Los niños cantores de Viena|El coro de la Almudena|La Escolanía de Montserrat
-¿De qué color tiene la nariz el reno Rudolph?|Roja|Negra|Verde|Azul
-¿Qué fruto seco lleva el turrón de Jijona?|Almendra|Cacahuete|Nuez|Pistacho
-¿De qué pueblo son famosos los mantecados y polvorones?|Estepa|Jijona|Teruel|Soria
-¿En qué ciudad nació Jesús según la Biblia?|Belén|Nazaret|Jerusalén|Roma
-¿Dónde beben los peces, según el villancico?|En el río|En el mar|En la fuente|En el pozo
-¿Qué figura catalana del belén está haciendo sus necesidades?|El caganer|La lavandera|El pastor|El ángel
-¿En qué fecha se gastan las bromas de los Santos Inocentes?|28 de diciembre|26 de diciembre|31 de diciembre|1 de enero`],
+¿En qué país se compuso «Noche de paz»?|Austria|Alemania|Suiza|Inglaterra
+¿En qué pueblo hizo san Francisco el primer belén viviente?|Greccio|Asís|Gubbio|Nápoles
+¿De qué ciudad fue obispo san Nicolás?|Mira|Bari|Éfeso|Antioquía
+¿En qué ciudad se hizo en 1812 el primer sorteo de la lotería de Navidad?|Cádiz|Madrid|Sevilla|Barcelona
+¿Cómo se llamaba el socio muerto de Scrooge?|Jacob Marley|Bob Cratchit|Fezziwig|Oliver Twist
+¿Quién compuso «El cascanueces»?|Chaikovski|Stravinski|Prokófiev|Rajmáninov
+¿De qué país es originaria la flor de Pascua?|México|Países Bajos|Brasil|China
+¿Qué país regala cada año el árbol de Trafalgar Square?|Noruega|Suecia|Finlandia|Canadá
+¿Cómo se llama el carbonero que trae regalos en el País Vasco?|Olentzero|Apalpador|Esteru|Anguleru`],
 finano: ['🥂 Fin de Año', `
-¿Cuántas uvas se comen en Nochevieja?|12|10|13|24
-¿Desde qué plaza se retransmiten las campanadas más famosas de España?|La Puerta del Sol|La Plaza Mayor|Cibeles|Colón
-¿En qué comunidad se toman las uvas una hora más tarde que en Madrid?|Canarias|Baleares|Galicia|Andalucía
-¿Qué suena justo antes de las doce campanadas en la Puerta del Sol?|Los cuartos|El himno|Una sirena|Un gallo
-¿Qué legumbre se come en Italia en Nochevieja para atraer el dinero?|Lentejas|Garbanzos|Judías|Guisantes
-¿Qué santo se celebra el 31 de diciembre?|San Silvestre|San Esteban|San Antón|San Nicolás
-¿De qué color se dice que hay que llevar la ropa interior en Nochevieja?|Rojo|Negro|Azul|Verde
-¿Cuántos días tiene un año bisiesto?|366|365|364|367`],
+¿De qué provincia es la uva del Vinalopó?|Alicante|Valencia|Murcia|Almería
+¿Quién construyó el reloj de la Puerta del Sol?|Losada|Canseco|Breguet|Harrison
+¿Qué papa implantó el calendario que usamos?|Gregorio XIII|Pío V|Julio II|León X
+¿Qué país es el primero en recibir el Año Nuevo?|Kiribati|Nueva Zelanda|Australia|Japón
+¿Con qué pieza termina el Concierto de Año Nuevo de Viena?|Marcha Radetzky|El Danubio azul|Vals del emperador|Marcha turca
+¿Qué dios romano da nombre a enero?|Jano|Marte|Juno|Júpiter
+¿Cómo llaman los escoceses a la Nochevieja?|Hogmanay|Samhain|Beltane|Ceilidh
+¿Cuál de estos años NO fue bisiesto?|1900|2000|1996|1904`],
 reyes: ['👑 Reyes', `
-¿Qué día se celebra la fiesta de Reyes?|6 de enero|5 de enero|1 de enero|7 de enero
-¿Cuál de estos es un Rey Mago?|Gaspar|Herodes|Salomón|David
-¿Qué regalos llevaron los Reyes Magos?|Oro, incienso y mirra|Oro, plata y bronce|Pan, vino y miel|Seda, oro y sal
-¿Qué reciben los niños que se han portado mal?|Carbón|Piedras|Cebollas|Castañas
-¿Qué dulce se come el día de Reyes?|Roscón|Torrijas|Buñuelos|Panellets
-¿Qué le toca hacer, según la tradición, a quien encuentra el haba del roscón?|Pagar el roscón|Llevar la corona|Fregar los platos|Cantar
-¿Qué guio a los Reyes Magos hasta Belén?|Una estrella|Un mapa|Un ángel con farol|Un río
-¿En qué animales suelen ir montados los Reyes Magos?|Camellos|Renos|Elefantes|Bueyes`]
+¿Qué catedral dice guardar los restos de los Reyes Magos?|Colonia|Milán|Reims|Santiago
+¿Qué evangelio canónico habla de los magos de Oriente?|Mateo|Lucas|Marcos|Juan
+¿Cuántos magos eran, según ese evangelio?|No lo dice|Tres|Cuatro|Doce
+¿Qué ciudad presume de la cabalgata de Reyes más antigua?|Alcoy|Sevilla|Granada|Toledo
+¿Qué es la mirra?|Una resina|Una piedra|Un metal|Una especia en grano
+¿Quién reparte regalos en Italia la noche de Reyes?|La Befana|Santa Lucía|Krampus|Pulcinella
+¿Con qué fiestas romanas se relaciona el origen del roscón?|Saturnales|Lupercales|Bacanales|Floralia
+¿Qué significa «epifanía»?|Manifestación|Regalo|Estrella|Viaje`]
 };

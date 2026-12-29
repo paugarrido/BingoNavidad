@@ -126,7 +126,7 @@ button.saldar{display:inline-block;margin-top:4px;padding:3px 10px;font-size:.8r
 #estado:empty{display:none}
 #cuenta{position:fixed;inset:0;background:var(--f3,#14213d);display:flex;align-items:center;justify-content:center;font-size:35vmin;font-weight:900;color:var(--acc);z-index:9}
 </style>
-<link rel="stylesheet" href="juegos.css?v=2">
+<link rel="stylesheet" href="juegos.css?v=3">
 </head>
 <body>
 <div id="red">Conectando…</div>
@@ -193,6 +193,19 @@ button.saldar{display:inline-block;margin-top:4px;padding:3px 10px;font-size:.8r
       <div id="pintaZona">
         <canvas id="pizarra" class="lienzo"></canvas>
         <div class="panel"><h3>Puntos</h3><ul id="puntosPinta"></ul><ul id="intentos"></ul></div>
+      </div>
+    </section>
+    <section id="zTrivial" class="zona" hidden>
+      <div class="ctrl">
+        <button id="bTrivial">🧠 Empezar</button>
+        <label>Preguntas <select id="numTrivial"><option>10</option><option>15</option><option>20</option></select></label>
+        <label>Tiempo <select id="segTrivial"><option value="15">15 s</option><option value="20">20 s</option><option value="30">30 s</option></select></label>
+        <button id="bAcabarTrivial" class="sec" hidden>Terminar juego</button>
+      </div>
+      <div class="lema"><span id="lemaTrivial"></span> <span id="relojTrivial" hidden></span></div>
+      <div id="trivialZona">
+        <div><div id="preguntaTrivial" class="panel pregunta" hidden></div><div id="opsTrivial" class="fichas" hidden></div></div>
+        <div class="panel"><h3>Puntos</h3><ul id="puntosTrivial"></ul></div>
       </div>
     </section>
     <aside id="der" class="panel">
@@ -264,6 +277,12 @@ button.saldar{display:inline-block;margin-top:4px;padding:3px 10px;font-size:.8r
       <ul id="mios"></ul>
     </div>
     <ul id="puntosMovil"></ul>
+  </div>
+  <div id="mTrivial" hidden>
+    <div><b id="lemaTriMovil"></b> <span id="relojTriMovil"></span></div>
+    <div id="preguntaTriMovil" class="panel pregunta"></div>
+    <div id="opsTriMovil" class="fichas"></div>
+    <ul id="puntosTriMovil"></ul>
   </div>
   <div id="dinero" hidden></div>
 </main>
@@ -2588,6 +2607,7 @@ var qrcode = function() {
 }));
 </script>
 <script src="juegos.js?v=2"></script>
+<script src="trivial.js?v=1"></script>
 <script>
 'use strict';
 const BROKERS = window.BINGO_BROKERS || [
@@ -2866,8 +2886,8 @@ function presentador(){
     if (!mando()) return;
     guardar('bingo-host', g);
     if (!cli) return;
-    const {sala, cuentas, pagan, ventana, carrera, pinta, aMano, ...estado} = g;
-    if (juegos[g.modo]) estado[g.modo === 'caballos' ? 'carrera' : 'pinta'] = juegos[g.modo].vista();
+    const {sala, cuentas, pagan, ventana, carrera, pinta, trivial, aMano, ...estado} = g;
+    if (juegos[g.modo]) estado[g.modo === 'caballos' ? 'carrera' : g.modo] = juegos[g.modo].vista();
     const saldos = Object.fromEntries(Object.entries(totales()).map(([id,c]) => [id, [c.gasta, c.gana, c.ajuste || 0]]));
     cli.publish(base+'estado', JSON.stringify({...estado, ventana:ventana && ventana.tipo, saldos, pagos:pagos(), inicio, t:Date.now()}), {retain:true, qos:1});
   }
@@ -3009,7 +3029,7 @@ function presentador(){
   $('bNueva').onclick = () => {
     if (g.ventana) return;
     if (g.fase === 'jugando' && !confirm('¿Anular esta partida y repartir cartones nuevos? No se cobrará ni se pagará nada de esta partida.')) return;
-    g = {sala:g.sala, precio:g.precio, tema:g.tema, modo:g.modo, carrera:g.carrera, pinta:g.pinta, aMano:g.aMano, cuentas:g.fase === 'fin' ? totales() : g.cuentas, ...nuevaRonda()}; contando = false; parar(); publicar(); pintar();
+    g = {sala:g.sala, precio:g.precio, tema:g.tema, modo:g.modo, carrera:g.carrera, pinta:g.pinta, trivial:g.trivial, aMano:g.aMano, cuentas:g.fase === 'fin' ? totales() : g.cuentas, ...nuevaRonda()}; contando = false; parar(); publicar(); pintar();
   };
   $('precio').onchange = () => { if (enJuego()) return pintar(); g.precio = Number($('precio').value); publicar(); pintar(); };
   $('bCero').onclick = () => {
@@ -3080,7 +3100,7 @@ function presentador(){
     g.cuentas[ganador].gana += apuesta * ids.length;
   }
   const api = {g:() => g, jugadores, publicar, publicarPronto, pintar, decir, enviar, cobrar};
-  juegos.caballos = hostCaballos(api); juegos.pinta = hostPinta(api);
+  juegos.caballos = hostCaballos(api); juegos.pinta = hostPinta(api); juegos.trivial = hostTrivial(api);
   const ocupado = () => g.modo === 'bingo' ? g.fase === 'cuenta' || g.fase === 'jugando' : juegos[g.modo].ocupado();
   $('menu').append(...Object.entries(JUEGOS).map(([id,n]) => {
     const b = crea('button', n); b.dataset.modo = id;
@@ -3088,7 +3108,7 @@ function presentador(){
     return b;
   }));
   function pintarModo(){
-    [['bingo','bolas'],['caballos','zCaballos'],['pinta','zPinta']].forEach(([m,z]) => $(z).hidden = g.modo !== m);
+    [['bingo','bolas'],['caballos','zCaballos'],['pinta','zPinta'],['trivial','zTrivial']].forEach(([m,z]) => $(z).hidden = g.modo !== m);
     $('titulo').textContent = g.modo === 'bingo' ? TEMAS[temaPuesto].h : JUEGOS[g.modo];
     [...$('menu').children].forEach(b => { b.classList.toggle('activo', b.dataset.modo === g.modo); b.disabled = b.dataset.modo !== g.modo && ocupado(); b.title = b.disabled ? 'Termina antes la partida en marcha' : ''; });
     if (juegos[g.modo]) juegos[g.modo].pintar();
@@ -3171,11 +3191,11 @@ function jugador(){
   // Otros juegos (juegos.js): el móvil enseña el que diga la pantalla principal.
   const enviar = (tema, m) => { if (cli) cli.publish(base+tema, JSON.stringify({id:yo.id, nombre:yo.nombre, ...m}), {qos:1}); };
   const apiJuegos = {yo, enviar, hola, holaPronto};
-  juegos.caballos = movilCaballos(apiJuegos); juegos.pinta = movilPinta(apiJuegos);
+  juegos.caballos = movilCaballos(apiJuegos); juegos.pinta = movilPinta(apiJuegos); juegos.trivial = movilTrivial(apiJuegos);
   function mostrarModo(m){
     if (juegos[modo] && m !== modo) juegos[modo].parar();
     modo = m; $('entrando').hidden = true;
-    $('juego').hidden = m !== 'bingo'; $('mCaballos').hidden = m !== 'caballos'; $('mPinta').hidden = m !== 'pinta';
+    $('juego').hidden = m !== 'bingo'; $('mCaballos').hidden = m !== 'caballos'; $('mPinta').hidden = m !== 'pinta'; $('mTrivial').hidden = m !== 'trivial';
     $('tituloMovil').textContent = m === 'bingo' ? '🎱 Tu cartón' : JUEGOS[m];
   }
   // Uno o dos cartones: solo se puede cambiar antes de que empiece la partida.

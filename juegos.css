@@ -56,3 +56,22 @@
 #mios{list-style:none}
 #mios li{padding:4px 0}
 @media(max-width:820px){#pintaZona{grid-template-columns:minmax(0,1fr)}}
+
+/* Trivial */
+#trivialZona{display:grid;grid-template-columns:minmax(0,1fr) 240px;gap:14px;align-items:start}
+.pregunta{font-size:2.1rem;font-weight:800;line-height:1.25;text-align:center;padding:26px 18px;margin-bottom:14px;text-wrap:balance}
+.fichas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.ficha{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;min-height:110px;padding:16px;border-radius:14px;border:4px solid transparent;color:#fff;font-size:1.5rem;font-weight:800;text-align:left}
+.ficha i{font-style:normal;opacity:.85}
+.ficha span{flex:1;min-width:0;overflow-wrap:anywhere}
+.ficha small{flex-basis:100%;font-size:.95rem}
+.f0{background:#c02434}.f1{background:#1f5fc0}.f2{background:#9a5b00}.f3{background:#1a753a}
+.ficha.mal{opacity:.35}.ficha.ok{border-color:#fff;opacity:1}.ficha.mia{border-color:var(--acc);opacity:1}
+.ficha.mal.mia{opacity:.6}
+.ficha.ok span::after{content:' ✓'}
+#relojTrivial{display:inline-block;min-width:2.6em;padding:2px 10px;border-radius:20px;background:var(--a2);color:#fff}
+#puntosTrivial,#puntosTriMovil{list-style:none}
+#puntosTrivial li,#puntosTriMovil li{display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-bottom:1px solid rgba(255,255,255,.2)}
+#mTrivial .pregunta{font-size:1.25rem;padding:14px 10px;margin:8px 0 10px}
+#mTrivial .ficha{min-height:92px;padding:10px;font-size:1.05rem}
+@media(max-width:820px){#trivialZona{grid-template-columns:minmax(0,1fr)}}

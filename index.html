@@ -130,6 +130,7 @@ button.saldar{display:inline-block;margin-top:4px;padding:3px 10px;font-size:.8r
 </head>
 <body>
 <div id="red">Conectando…</div>
+<div id="version" class="panel" role="alert" style="max-width:640px;margin:0 auto 10px;text-align:center;font-weight:700" hidden><p></p><button style="margin-top:8px">🔄 Actualizar</button></div>
 
 <div id="otraPantalla" class="panel" style="max-width:520px;margin:15vh auto;text-align:center" hidden>
   <p style="margin-bottom:14px">El juego está abierto en otra ventana. Puedes cerrar esta.</p>
@@ -2631,6 +2632,8 @@ var qrcode = function() {
 <script src="quesitos.js?v=3"></script>
 <script>
 'use strict';
+// Versión de la web: SUBIRLA en cada cambio que se publique. La pantalla y los móviles se la dicen, porque si no coinciden no se entienden.
+const WEB = 10;
 const BROKERS = window.BINGO_BROKERS || [
   'wss://broker.emqx.io:8084/mqtt',
   'wss://broker.hivemq.com:8884/mqtt'
@@ -2643,6 +2646,11 @@ const guardar = (k,v) => { try { localStorage.setItem(k, JSON.stringify(v)); } c
 const json = b => { try { return JSON.parse(b.toString()); } catch { return null; } };
 const params = new URLSearchParams(location.search);
 const sala = (params.get('sala') || '').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,12);
+
+function avisoVersion(texto, alPulsar){
+  const d = $('version'); d.hidden = !texto; if (!texto) return;
+  d.firstChild.textContent = texto; d.lastChild.hidden = !alPulsar; d.lastChild.onclick = alPulsar || null;
+}
 
 function conectar(url){
   const c = mqtt.connect(url, {clientId:'bingo_' + codigo(10), reconnectPeriod:2000, connectTimeout:8000, keepalive:30});
@@ -2881,6 +2889,7 @@ function presentador(){
       if (tema === base+'canto') return canto(m);
       if (tema === base+'accion') return juegos[g.modo] && juegos[g.modo].accion(m);
       if (tema === base+'trazo') return g.modo === 'pinta' && juegos.pinta.trazo(m);
+      if (Number(m.w) > WEB) avisoVersion('Esta pantalla tiene una versión antigua del juego. Actualízala: la partida no se pierde.', () => location.reload());
       const nuevo = !jugadores.has(m.id);
       jugadores.set(m.id, {nombre:String(m.nombre).slice(0,20), n:m.juego === g.juego ? Number(m.n)||0 : 0, c:cuantosOk(m.c), cab:caballoOk(m.cab), nc:String(m.nc || '').slice(0,16), visto:Date.now()});
       if (m.juego === g.juego) apuntar(m.id, String(m.nombre).slice(0,20), cuantosOk(m.c));
@@ -2910,7 +2919,7 @@ function presentador(){
     const {sala, cuentas, pagan, ventana, carrera, pinta, trivial, quesitos, aMano, ...estado} = g;
     if (juegos[g.modo]) estado[g.modo === 'caballos' ? 'carrera' : g.modo] = juegos[g.modo].vista();
     const saldos = Object.fromEntries(Object.entries(totales()).map(([id,c]) => [id, [c.gasta, c.gana, c.ajuste || 0]]));
-    cli.publish(base+'estado', JSON.stringify({...estado, ventana:ventana && ventana.tipo, saldos, pagos:pagos(), inicio, t:Date.now()}), {retain:true, qos:1});
+    cli.publish(base+'estado', JSON.stringify({...estado, ventana:ventana && ventana.tipo, saldos, pagos:pagos(), inicio, web:WEB, t:Date.now()}), {retain:true, qos:1});
   }
 
   function canto(m){
@@ -3188,6 +3197,20 @@ function jugador(){
     cli.on('message', (tema, b) => { const m = json(b); if (m && tema === base+'privado/'+yo.id) { if (juegos[modo]) juegos[modo].privado(m); return; } if (m && Array.isArray(m.sacados)) recibir(m); });
     setInterval(hola, 5000);
   };
+  // Si la pantalla principal es más nueva, el móvil se recarga solo (una vez por versión) y vuelve a entrar.
+  const sesion = (k, v) => { try { if (v === undefined) return sessionStorage.getItem(k); sessionStorage.setItem(k, v); } catch { return null; } };
+  function actualizar(web){
+    sesion('bingo-web', String(web)); sesion('bingo-entrar', sala);
+    const u = new URL(location.href); u.searchParams.set('w', web + '-' + Date.now()); location.replace(u.href);   // dirección nueva para saltarse la caché
+  }
+  function versionOk(m){
+    const web = Number(m.web) || 0;
+    if (web === WEB) { avisoVersion(''); return true; }
+    if (web < WEB) avisoVersion('La pantalla principal tiene una versión antigua del juego. Recargadla para seguir.');
+    else if (sesion('bingo-web') !== String(web)) actualizar(web);
+    else avisoVersion('Hay una versión nueva del juego.', () => actualizar(web));
+    return false;
+  }
 
   const filas = k => k.filas.map(f => f.filter(n => n));
   const hecha = (k, f) => f.every(n => k.marcas.includes(n));
@@ -3197,7 +3220,7 @@ function jugador(){
   const conLinea = () => mio.cartones.find(k => filas(k).some(f => hecha(k, f)));
   const conBingo = () => mio.cartones.find(k => filas(k).every(f => hecha(k, f)));
   const hola = () => {
-    if (cli && cli.connected) cli.publish(base+'jugador/'+yo.id, JSON.stringify({id:yo.id, nombre:yo.nombre, juego:mio && mio.juego,
+    if (cli && cli.connected) cli.publish(base+'jugador/'+yo.id, JSON.stringify({id:yo.id, nombre:yo.nombre, w:WEB, juego:mio && mio.juego,
       cab:yo.caballo, nc:yo.nc || '', ...(modo === 'pinta' ? juegos.pinta.extra() : {}),
       c:mio ? mio.cartones.length : cuantosOk(yo.cartones), n:mio ? Math.max(...mio.cartones.map(k => k.marcas.length)) : 0}));
   };
@@ -3230,6 +3253,7 @@ function jugador(){
 
   function recibir(m){
     if (estado && (m.t < estado.t || (m.inicio || 0) < (estado.inicio || 0))) return;  // atrasado o de una pantalla vieja
+    if (!versionOk(m)) return;
     const igual = estado && JSON.stringify({...estado, t:0}) === JSON.stringify({...m, t:0});
     estado = m;
     if (m.tema) aplicarTema(m.tema);
@@ -3291,6 +3315,8 @@ function jugador(){
       ...(enCurso ? [linea('small', 'Incluye la partida en juego')] : mios.map(p => p.deId === yo.id
         ? linea('p', 'Paga ' + euros(p.importe) + ' a ' + p.a, 'debe') : linea('p', p.de + ' te paga ' + euros(p.importe), 'cobra'))));
   }
+
+  if (sesion('bingo-entrar') === sala && yo.nombre) { sesion('bingo-entrar', ''); $('unirse').requestSubmit(); }
 
   function marcar(k, n, e){
     if (!estado.sacados.includes(n)) {   // no se puede marcar un número que no ha salido

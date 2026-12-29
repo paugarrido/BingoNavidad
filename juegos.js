@@ -448,7 +448,7 @@ function movilPinta(api){
   function recibir(estado){
     p = estado.pinta; if (!p) return;
     fin = Date.now() + p.resta;
-    if (p.r !== r) { r = p.r; palabra = ''; cambios = 0; mios = []; borrarTodo(); verMios(); $('respuesta').value = ''; if (pendiente && pendiente.r === r) { palabra = pendiente.palabra; cambios = pendiente.cambios; } pendiente = null; verPalabra(); if (dibujo()) { navigator.vibrate?.(200); api.hola(); } }
+    if (p.r !== r) { r = p.r; palabra = ''; cambios = 0; mios = []; borrarTodo(); verMios(); $('respuesta').value = ''; if (pendiente && pendiente.r === r) { palabra = pendiente.palabra; cambios = pendiente.cambios; } pendiente = null; verPalabra(); if (dibujo()) { navigator.vibrate?.(200); api.teToca(); api.hola(); } }
     const acerte = p.aciertan.includes(yo.id), jugando = p.fase === 'dibuja';
     $('lapiz').hidden = !dibujo(); $('adivina').hidden = !(jugando && !dibujo() && !acerte); $('relojMovil').hidden = !jugando;
     $('pistaMovil').textContent = jugando && dibujo() ? '' : p.pista;

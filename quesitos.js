@@ -258,7 +258,7 @@ function movilQuesitos(api){
   function recibir(estado){
     if (!estado.quesitos) return;
     const antes = t; t = estado.quesitos; fin = Date.now() + t.resta;
-    if (t.r !== r) { r = t.r; hecho = -1; if (t.id === yo.id && t.fase === 'tirar' && (!antes || antes.id !== yo.id)) navigator.vibrate?.([150,80,150]); }
+    if (t.r !== r) { r = t.r; hecho = -1; if (t.id === yo.id && t.fase === 'tirar' && (!antes || antes.id !== yo.id)) { api.teToca(); navigator.vibrate?.([150,80,150]); } }
     pintar();
   }
   return {recibir, privado:() => {}, parar:() => {}};

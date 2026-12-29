@@ -126,7 +126,7 @@ button.saldar{display:inline-block;margin-top:4px;padding:3px 10px;font-size:.8r
 #estado:empty{display:none}
 #cuenta{position:fixed;inset:0;background:var(--f3,#14213d);display:flex;align-items:center;justify-content:center;font-size:35vmin;font-weight:900;color:var(--acc);z-index:9}
 </style>
-<link rel="stylesheet" href="juegos.css?v=7">
+<link rel="stylesheet" href="juegos.css?v=9">
 </head>
 <body>
 <div id="red">Conectando…</div>
@@ -225,6 +225,7 @@ button.saldar{display:inline-block;margin-top:4px;padding:3px 10px;font-size:.8r
     <aside id="der" class="panel">
       <div id="menu"></div>
       <button id="probarVoz" class="sec">🔊 Probar sonido</button>
+      <label style="display:block;margin:10px 0"><input type="checkbox" id="verChat" checked> 💬 Chat</label>
       <label id="eligeTema">🎨 Temática <select id="tema"></select></label>
       <div id="deudas">
         <h3>Quién paga a quién</h3>
@@ -247,7 +248,15 @@ button.saldar{display:inline-block;margin-top:4px;padding:3px 10px;font-size:.8r
   </div>
 </main>
 
+<div id="bocadillos" aria-live="polite"></div>
 <main id="player" hidden>
+  <button id="bChat" type="button" aria-label="Chat" aria-expanded="false" hidden>💬<span id="chatNum" hidden></span></button>
+  <div id="chatAviso" hidden></div>
+  <div id="chat" role="dialog" aria-label="Chat" hidden>
+    <form><input id="chatTexto" maxlength="120" placeholder="Escribe algo…" autocomplete="off" enterkeyhint="send"><button>Enviar</button><button id="chatCerrar" type="button" class="sec" aria-label="Cerrar">✕</button></form>
+    <div id="chatCaras"></div>
+    <ul id="chatLista"></ul>
+  </div>
   <h1 id="tituloMovil">🎉 Juegos en familia</h1>
   <form id="unirse" class="panel">
     <label for="nombre">¿Cómo te llamas?</label>
@@ -2627,13 +2636,14 @@ var qrcode = function() {
     return qrcode;
 }));
 </script>
-<script src="juegos.js?v=3"></script>
+<script src="juegos.js?v=4"></script>
 <script src="trivial.js?v=4"></script>
-<script src="quesitos.js?v=3"></script>
+<script src="quesitos.js?v=4"></script>
+<script src="chat.js?v=1"></script>
 <script>
 'use strict';
 // Versión de la web: SUBIRLA en cada cambio que se publique. La pantalla y los móviles se la dicen, porque si no coinciden no se entienden.
-const WEB = 11;
+const WEB = 12;
 const BROKERS = window.BINGO_BROKERS || [
   'wss://broker.emqx.io:8084/mqtt',
   'wss://broker.hivemq.com:8884/mqtt'
@@ -2880,13 +2890,14 @@ function presentador(){
 
   function listo(){
     base = 'bingo15/' + g.sala + '/';
-    const alConectar = () => { cli.subscribe([base+'jugador/+', base+'canto', base+'accion', base+'trazo'], {qos:1}); publicar(); };
+    const alConectar = () => { cli.subscribe([base+'jugador/+', base+'canto', base+'accion', base+'trazo', base+'chat'], {qos:1}); publicar(); chat.repartir(); };
     cli.on('connect', alConectar); alConectar();
     cli.on('message', (tema, b) => {
       const m = json(b);
       if (!mando()) return;
       if (!m || !/^[A-Z0-9]{10}$/.test(m.id)) return;
       if (tema === base+'canto') return canto(m);
+      if (tema === base+'chat') return chat.mensaje(m);
       if (tema === base+'accion') return juegos[g.modo] && juegos[g.modo].accion(m);
       if (tema === base+'trazo') return g.modo === 'pinta' && juegos.pinta.trazo(m);
       if (Number(m.w) > WEB) avisoVersion('Esta pantalla tiene una versión antigua del juego. Actualízala: la partida no se pierde.', () => location.reload());
@@ -2896,7 +2907,7 @@ function presentador(){
       pintarJugadores();
       if (g.modo === 'pinta') juegos.pinta.saludo(m);
       if (juegos[g.modo]) juegos[g.modo].pintar();
-      if (nuevo) publicar();
+      if (nuevo) { publicar(); chat.repartir(); }
     });
     pintarQR();
     if (location.protocol === 'file:') $('aviso').textContent = '⚠️ Súbelo a GitHub Pages: desde un archivo local los móviles no pueden entrar.';
@@ -2919,7 +2930,7 @@ function presentador(){
     const {sala, cuentas, pagan, ventana, carrera, pinta, trivial, quesitos, aMano, ...estado} = g;
     if (juegos[g.modo]) estado[g.modo === 'caballos' ? 'carrera' : g.modo] = juegos[g.modo].vista();
     const saldos = Object.fromEntries(Object.entries(totales()).map(([id,c]) => [id, [c.gasta, c.gana, c.ajuste || 0]]));
-    cli.publish(base+'estado', JSON.stringify({...estado, ventana:ventana && ventana.tipo, saldos, pagos:pagos(), inicio, web:WEB, t:Date.now()}), {retain:true, qos:1});
+    cli.publish(base+'estado', JSON.stringify({...estado, ventana:ventana && ventana.tipo, saldos, pagos:pagos(), inicio, web:WEB, chat:g.chat !== false, t:Date.now()}), {retain:true, qos:1});
   }
 
   function canto(m){
@@ -3059,7 +3070,7 @@ function presentador(){
   $('bNueva').onclick = () => {
     if (g.ventana) return;
     if (g.fase === 'jugando' && !confirm('¿Anular esta partida y repartir cartones nuevos? No se cobrará ni se pagará nada de esta partida.')) return;
-    g = {sala:g.sala, precio:g.precio, tema:g.tema, modo:g.modo, carrera:g.carrera, pinta:g.pinta, trivial:g.trivial, quesitos:g.quesitos, aMano:g.aMano, cuentas:g.fase === 'fin' ? totales() : g.cuentas, ...nuevaRonda()}; contando = false; parar(); publicar(); pintar();
+    g = {sala:g.sala, precio:g.precio, tema:g.tema, modo:g.modo, carrera:g.carrera, pinta:g.pinta, trivial:g.trivial, quesitos:g.quesitos, chat:g.chat, aMano:g.aMano, cuentas:g.fase === 'fin' ? totales() : g.cuentas, ...nuevaRonda()}; contando = false; parar(); publicar(); pintar();
   };
   $('precio').onchange = () => { if (enJuego()) return pintar(); g.precio = Number($('precio').value); publicar(); pintar(); };
   $('bCero').onclick = () => {
@@ -3130,6 +3141,7 @@ function presentador(){
     g.cuentas[ganador].gana += apuesta * ids.length;
   }
   const api = {g:() => g, jugadores, publicar, publicarPronto, pintar, decir, enviar, cobrar};
+  const chat = hostChat(api);
   juegos.caballos = hostCaballos(api); juegos.pinta = hostPinta(api); juegos.trivial = hostTrivial(api); juegos.quesitos = hostQuesitos(api);
   const ocupado = () => g.modo === 'bingo' ? g.fase === 'cuenta' || g.fase === 'jugando' : juegos[g.modo].ocupado();
   $('menu').append(...Object.entries(JUEGOS).map(([id,n]) => {
@@ -3193,8 +3205,8 @@ function jugador(){
     $('unirse').hidden = true; $('entrando').hidden = false;
     despierto();
     cli = conectar(broker);
-    cli.on('connect', () => { cli.subscribe([base+'estado', base+'privado/'+yo.id], {qos:1}); hola(); });
-    cli.on('message', (tema, b) => { const m = json(b); if (m && tema === base+'privado/'+yo.id) { if (juegos[modo]) juegos[modo].privado(m); return; } if (m && Array.isArray(m.sacados)) recibir(m); });
+    cli.on('connect', () => { cli.subscribe([base+'estado', base+'charla', base+'privado/'+yo.id], {qos:1}); hola(); });
+    cli.on('message', (tema, b) => { const m = json(b); if (m && tema === base+'charla') return chat.recibir(m); if (m && tema === base+'privado/'+yo.id) { if (juegos[modo]) juegos[modo].privado(m); return; } if (m && Array.isArray(m.sacados)) recibir(m); });
     setInterval(hola, 5000);
   };
   // Si la pantalla principal es más nueva, el móvil se recarga solo (una vez por versión) y vuelve a entrar.
@@ -3234,7 +3246,8 @@ function jugador(){
   const holaPronto = () => { clearTimeout(holaTimer); holaTimer = setTimeout(hola, 600); };  // agrupa toques seguidos
   // Otros juegos (juegos.js): el móvil enseña el que diga la pantalla principal.
   const enviar = (tema, m) => { if (cli) cli.publish(base+tema, JSON.stringify({id:yo.id, nombre:yo.nombre, ...m}), {qos:1}); };
-  const apiJuegos = {yo, enviar, hola, holaPronto};
+  const chat = movilChat({yo, enviar});
+  const apiJuegos = {yo, enviar, hola, holaPronto, teToca:chat.cerrar};   // al llegar tu turno se cierra el chat (lo escrito no se pierde)
   juegos.caballos = movilCaballos(apiJuegos); juegos.pinta = movilPinta(apiJuegos); juegos.trivial = movilTrivial(apiJuegos); juegos.quesitos = movilQuesitos(apiJuegos);
   function mostrarModo(m){
     if (juegos[modo] && m !== modo) juegos[modo].parar();
@@ -3254,6 +3267,7 @@ function jugador(){
   function recibir(m){
     if (estado && (m.t < estado.t || (m.inicio || 0) < (estado.inicio || 0))) return;  // atrasado o de una pantalla vieja
     if (!versionOk(m)) return;
+    chat.activar(m.chat !== false);
     const igual = estado && JSON.stringify({...estado, t:0}) === JSON.stringify({...m, t:0});
     estado = m;
     if (m.tema) aplicarTema(m.tema);

@@ -236,21 +236,6 @@ function movilCaballos(api){
 }
 
 /* ───────── PINTA Y ADIVINA: común ───────── */
-const PALABRAS = ('gato,perro,elefante,jirafa,tortuga,pingüino,cocodrilo,mariposa,araña,pulpo,tiburón,ballena,caracol,serpiente,mono,león,vaca,cerdo,gallina,rana,murciélago,dinosaurio,dragón,unicornio,' +
-  'pizza,hamburguesa,helado,plátano,sandía,piña,huevo frito,tarta,paella,queso,zanahoria,croqueta,churros,café,palomitas,' +
-  'casa,castillo,puente,faro,iglesia,molino,piscina,playa,volcán,isla,montaña,desierto,cueva,semáforo,ascensor,' +
-  'coche,bicicleta,avión,barco,tren,cohete,helicóptero,submarino,moto,tractor,globo,patinete,' +
-  'guitarra,piano,tambor,trompeta,teléfono,televisión,ordenador,reloj,paraguas,gafas,tijeras,llave,martillo,escalera,linterna,vela,cama,silla,lavadora,nevera,váter,ducha,cepillo de dientes,peine,mochila,maleta,sombrero,zapato,calcetín,bufanda,corbata,anillo,' +
-  'sol,luna,arcoíris,nube,rayo,lluvia,árbol,flor,cactus,seta,fuego,' +
-  'pirata,bruja,fantasma,robot,astronauta,payaso,policía,médico,bombero,princesa,vampiro,momia,sirena,superhéroe,futbolista,torero,' +
-  'dormir,bailar,nadar,pescar,llorar,boda,cumpleaños,siesta,resaca,beso,suegra,ronquido,karaoke').split(',');
-const PALABRAS_TEMA = {
-  navidad:'árbol de Navidad,reno,Papá Noel,muñeco de nieve,trineo,turrón,villancico,belén,polvorón,pavo'.split(','),
-  finano:'uvas,campanadas,champán,fuegos artificiales,confeti,matasuegras'.split(','), reyes:'camello,roscón,carbón,corona,Rey Mago,regalo'.split(','),
-  carnaval:'disfraz,máscara,peluca,carroza,confeti'.split(','), valentin:'corazón,cupido,rosa,bombones,carta de amor'.split(','),
-  pascua:'conejo,huevo de Pascua,torrija,mona de Pascua'.split(','), verano:'sombrilla,castillo de arena,flotador,medusa,chanclas,crema solar'.split(','),
-  halloween:'calabaza,telaraña,cementerio,esqueleto,zombi,caldero'.split(','), cumple:'tarta de cumpleaños,piñata,globos,velas,regalo'.split(','), clasico:[]
-};
 const normal = t => String(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9 ]/g,' ').trim().replace(/^(el|la|los|las|un|una|unos|unas) /,'').replace(/ +/g,'');
 function distancia(a, b){
   let f = Array.from({length:b.length+1}, (_,i) => i);
@@ -295,9 +280,11 @@ function hostPinta(api){
   const mandarPalabra = () => { const p = G(); if (p.fase === 'dibuja') api.enviar('privado/' + p.dibuja, {palabra:p.palabra, r:p.r, cambios:p.cambios}); };
 
   function elegir(){
-    const p = G(), todas = [...PALABRAS, ...(PALABRAS_TEMA[temaPuesto] || []), ...(PALABRAS_TEMA[temaPuesto] || [])];
+    const p = G(), todas = [...new Set([...PALABRAS, ...(PALABRAS_TEMA[temaPuesto] || [])])];
     let libres = todas.filter(x => !p.usadas.includes(x));
     if (!libres.length) { p.usadas = []; libres = todas; }
+    const deTema = libres.filter(x => (PALABRAS_TEMA[temaPuesto] || []).includes(x));
+    if (deTema.length && !azar(4)) libres = deTema;   // una de cada cuatro, de la temática
     p.palabra = libres[azar(libres.length)]; p.usadas.push(p.palabra); p.ve = [];
   }
   function siguiente(){

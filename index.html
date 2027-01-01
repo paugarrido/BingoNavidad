@@ -18,9 +18,9 @@ input,select{font:inherit;border-radius:10px;border:1px solid #46598a;background
 #red{text-align:center;color:var(--mut);font-size:.85rem;margin-bottom:8px}
 /* Presentador */
 #host{margin:0 auto}
-.cols{display:grid;grid-template-columns:330px minmax(0,1fr) 230px;grid-template-areas:'izq bolas der';gap:16px;align-items:start}
+.cols{display:grid;grid-template-columns:370px minmax(0,1fr) 230px;grid-template-areas:'izq bolas der';gap:16px;align-items:start}
 #izq{grid-area:izq}#bolas{grid-area:bolas}#der{grid-area:der}
-@media(max-width:1400px){.cols{grid-template-columns:300px minmax(0,1fr) 200px;gap:12px}}
+@media(max-width:1400px){.cols{grid-template-columns:330px minmax(0,1fr) 200px;gap:12px}}
 @media(max-width:1180px){.cols{grid-template-columns:300px minmax(0,1fr);grid-template-areas:'izq bolas' 'der bolas';grid-template-rows:auto 1fr}}
 @media(max-width:820px){.cols{grid-template-columns:minmax(0,1fr);grid-template-areas:'izq' 'bolas' 'der';grid-template-rows:none}}
 #qr{background:#fff;border-radius:10px;padding:10px;width:100%;max-width:280px;margin:0 auto}
@@ -29,17 +29,15 @@ input,select{font:inherit;border-radius:10px;border:1px solid #46598a;background
 .url a{color:var(--acc)}
 #bote{margin-top:14px;text-align:center;font-weight:700}
 #bote b{display:block;font-size:1.6rem;color:var(--acc)}
-#cuentas{width:100%;margin-top:8px;border-collapse:collapse;font-variant-numeric:tabular-nums}
-#cuentas th{font-size:.75rem;color:var(--mut);text-align:right}
-#cuentas td{padding:4px 0 4px 6px;border-bottom:1px solid #2f4272;text-align:right;white-space:nowrap}
-#cuentas th:first-child,#cuentas td:first-child{text-align:left;padding-left:0;white-space:normal;overflow-wrap:anywhere}
+#cuentas{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:14px;margin-top:14px;font-variant-numeric:tabular-nums}
+#cuentas h3{font-size:1rem}
+#cuentas h3+small{display:block;color:var(--mut);min-height:1.3em}
+#cuentas ul{list-style:none;margin-top:4px}
+#cuentas li{padding:6px 0;border-bottom:1px solid #2f4272;overflow-wrap:anywhere}
+#cuentas li b,#cuentas li small{display:block}
+#cuentas li small{color:var(--mut)}
 #cuentas .paga{color:#ff8a93;font-weight:800}
 #cuentas .gana{color:var(--ok);font-weight:800}
-#cuentas{font-size:.95rem}
-#cuentas td:first-child{min-width:5.2em}
-#cuentas td:last-child{white-space:normal}
-#cuentas .marca{display:block;color:var(--mut)}
-#cuentas.sinmarca .marca{display:none}
 #deudas ul{list-style:none;margin-top:4px}
 #deudas li{display:flex;gap:8px;padding:6px 0;border-bottom:1px solid #2f4272}
 #deudas li span{flex:1;overflow-wrap:anywhere}
@@ -55,9 +53,8 @@ input,select{font:inherit;border-radius:10px;border:1px solid #46598a;background
 #probarVoz{width:100%;padding:8px;font-size:.85rem;margin-bottom:14px}
 #vozAviso{max-width:760px;margin:0 auto 10px;padding:10px 14px;border-radius:10px;background:#fff3cd;color:#5c3b00;font-weight:700;text-align:center}
 #cuentas .luz{display:inline-block;width:10px;height:10px;margin-right:6px;border-radius:50%;background:#35d07f}
-#cuentas .fuera{opacity:.55}
+#cuentas .fuera b{opacity:.6}
 #cuentas .fuera .luz{background:none;box-shadow:inset 0 0 0 2px currentColor}
-#cuentas .off{display:block}
 #bCero,#bSesion{margin-top:10px;width:100%;padding:8px;font-size:.85rem}
 #bola{--d:min(42vh,72vw,440px);width:var(--d);height:var(--d);border-radius:50%;margin:0 auto 10px;background:radial-gradient(circle at 35% 30%,#ffd27a,var(--acc) 60%,#c97a00);display:flex;align-items:center;justify-content:center;color:#14213d}
 #bola span{background:#fff;border-radius:50%;width:68%;height:68%;display:flex;align-items:center;justify-content:center;font-size:calc(var(--d)*.42);font-weight:900}
@@ -105,7 +102,7 @@ body.tema{--ok:#7be0a3;background:radial-gradient(circle at 60% 0,var(--f1) 0,va
 .tema #host h1{font-size:2.1rem}
 .tema #host{position:relative;z-index:1}
 .tema #host .panel{border:8px solid transparent;border-radius:18px;background:linear-gradient(var(--panel),var(--panel)) padding-box,repeating-linear-gradient(45deg,#fff 0 12px,var(--r1) 12px 24px) border-box;box-shadow:0 6px 20px rgba(0,0,0,.45)}
-.tema #cuentas td,.tema #deudas li{border-color:rgba(255,255,255,.2)}
+.tema #cuentas li,.tema #deudas li{border-color:rgba(255,255,255,.2)}
 .tema #cuentas .paga{color:#ffb3b9}
 .tema button.sec,.tema select,.tema input{background:var(--panel);border-color:rgba(255,255,255,.4)}
 .tema #host .ctrl button:not(.sec){background:var(--a2);color:#fff;box-shadow:0 0 0 2px var(--acc)}
@@ -149,11 +146,10 @@ button.saldar{display:inline-block;margin-top:4px;padding:3px 10px;font-size:.8r
       <div id="qr"></div>
       <div class="url">Escanea para jugar · <a id="enlace" target="_blank" rel="noopener">abrir enlace</a></div>
       <div id="bote"></div>
-      <h3 style="margin-top:14px">Conectados: <span id="njug">0</span></h3>
-      <table id="cuentas">
-        <thead><tr><th>Nombre</th><th>Gasta</th><th>Gana</th><th>A cobrar</th></tr></thead>
-        <tbody id="jugadores"></tbody>
-      </table>
+      <div id="cuentas">
+        <div><h3>Sesión</h3><small id="njug"></small><ul id="jugadores"></ul></div>
+        <div><h3 id="tituloPartida"></h3><small id="npartida"></small><ul id="partida"></ul></div>
+      </div>
     </aside>
     <section id="bolas">
       <div>
@@ -2649,7 +2645,7 @@ var qrcode = function() {
 <script>
 'use strict';
 // Versión de la web: SUBIRLA en cada cambio que se publique. La pantalla y los móviles se la dicen, porque si no coinciden no se entienden.
-const WEB = 15;
+const WEB = 16;
 const BROKERS = window.BINGO_BROKERS || [
   'wss://broker.emqx.io:8084/mqtt',
   'wss://broker.hivemq.com:8884/mqtt'
@@ -2751,7 +2747,7 @@ function presentador(){
   if (g.v !== VERSION) g = {sala:g.sala, ...nuevaRonda()};
   g.pagan ||= {}; g.cuentas ||= {}; g.lineaIds ||= g.lineaId ? [g.lineaId] : []; g.bingoIds ||= g.bingoId ? [g.bingoId] : [];
   delete g.lineaId; delete g.bingoId;
-  g.precio ||= 50; g.tema ||= 'navidad'; g.ses ||= codigo(8);
+  g.precio ||= 50; g.tema ||= 'navidad'; g.ses ||= codigo(8); g.gente ||= {};  // gente: todos los que han entrado en esta sesión
   aplicarTema(g.tema);
   $('tema').append(...Object.entries(TEMAS).map(([id,T]) => new Option(T.n, id)));
   $('tema').value = temaPuesto;
@@ -2839,7 +2835,7 @@ function presentador(){
     mover(g.aMano.partes, -1); $('darNota').textContent = 'Deshecho: ' + g.aMano.texto; g.aMano = null; publicar(); pintar();
   };
   const personas = () => {
-    const p = {};
+    const p = {...g.gente};
     for (const [id,c] of Object.entries(totales())) p[id] = c.nombre;
     for (const [id,j] of jugadores) p[id] = j.nombre;
     return p;
@@ -2910,6 +2906,7 @@ function presentador(){
       if (m.ses && m.ses !== g.ses) return;   // móvil que se quedó abierto de una sesión anterior: tiene que volver a entrar
       const nuevo = !jugadores.has(m.id);
       jugadores.set(m.id, {nombre:String(m.nombre).slice(0,20), n:m.juego === g.juego ? Number(m.n)||0 : 0, c:cuantosOk(m.c), cab:caballoOk(m.cab), nc:String(m.nc || '').slice(0,16), visto:Date.now()});
+      g.gente[m.id] = jugadores.get(m.id).nombre;
       if (m.juego === g.juego) apuntar(m.id, String(m.nombre).slice(0,20), cuantosOk(m.c));
       pintarJugadores();
       if (g.modo === 'pinta') juegos.pinta.saludo(m);
@@ -2934,7 +2931,7 @@ function presentador(){
     if (!mando()) return;
     guardar('bingo-host', g);
     if (!cli) return;
-    const {sala, cuentas, pagan, ventana, carrera, pinta, trivial, quesitos, aMano, ...estado} = g;
+    const {sala, gente, cuentas, pagan, ventana, carrera, pinta, trivial, quesitos, aMano, ...estado} = g;
     if (juegos[g.modo]) estado[g.modo === 'caballos' ? 'carrera' : g.modo] = juegos[g.modo].vista();
     const saldos = Object.fromEntries(Object.entries(totales()).map(([id,c]) => [id, [c.gasta, c.gana, c.ajuste || 0]]));
     cli.publish(base+'estado', JSON.stringify({...estado, ventana:ventana && ventana.tipo, saldos, pagos:pagos(), inicio, web:WEB, chat:g.chat !== false, t:Date.now()}), {retain:true, qos:1});
@@ -3077,7 +3074,7 @@ function presentador(){
   $('bNueva').onclick = () => {
     if (g.ventana) return;
     if (g.fase === 'jugando' && !confirm('¿Anular esta partida y repartir cartones nuevos? No se cobrará ni se pagará nada de esta partida.')) return;
-    g = {sala:g.sala, ses:g.ses, precio:g.precio, tema:g.tema, modo:g.modo, carrera:g.carrera, pinta:g.pinta, trivial:g.trivial, quesitos:g.quesitos, chat:g.chat, aMano:g.aMano, cuentas:g.fase === 'fin' ? totales() : g.cuentas, ...nuevaRonda()}; contando = false; parar(); publicar(); pintar();
+    g = {sala:g.sala, ses:g.ses, gente:g.gente, precio:g.precio, tema:g.tema, modo:g.modo, carrera:g.carrera, pinta:g.pinta, trivial:g.trivial, quesitos:g.quesitos, chat:g.chat, aMano:g.aMano, cuentas:g.fase === 'fin' ? totales() : g.cuentas, ...nuevaRonda()}; contando = false; parar(); publicar(); pintar();
   };
   $('precio').onchange = () => { if (enJuego()) return pintar(); g.precio = Number($('precio').value); publicar(); pintar(); };
   $('bCero').onclick = () => {
@@ -3117,39 +3114,39 @@ function presentador(){
 
   function pintarJugadores(){
     for (const [id,j] of jugadores) if (Date.now() - j.visto > 20000) jugadores.delete(id);
-    const t = totales();
-    for (const [id,j] of jugadores) (t[id] ||= {gasta:0, gana:0}).nombre = j.nombre;
-    const acabada = g.fase === 'fin';  // lo marcado (y el orden por marcados) solo se enseña al acabar
-    $('cuentas').classList.toggle('sinmarca', !acabada);
-    const n = id => jugadores.has(id) ? jugadores.get(id).n : -1;
-    const on = id => jugadores.has(id);
-    const filas = Object.entries(t).sort((a,b) => on(b[0])-on(a[0]) || (acabada ? n(b[0])-n(a[0]) : 0) || a[1].nombre.localeCompare(b[1].nombre)).map(([id,c]) => {
-      const tr = document.createElement('tr');
-      const neto = saldo(c), cartones = enJuego() ? g.pagan[id]?.c : jugadores.get(id)?.c;
-      const celda = (x, clase='') => { const td = document.createElement('td'); td.textContent = x; td.className = clase; tr.append(td); };
-      celda(c.nombre + (cartones === 2 ? ' ×2' : ''));
-      const luz = crea('i', '', 'luz'); luz.title = on(id) ? 'Conectado' : 'Desconectado'; tr.firstChild.prepend(luz);
-      if (!on(id)) { tr.className = 'fuera'; tr.firstChild.append(crea('small', 'desconectado', 'off')); }
-      const m = document.createElement('small');
-      m.className = 'marca'; m.textContent = ' ' + (n(id) < 0 ? '–' : n(id) + '/15') + ' '; tr.firstChild.append(m);
-      celda(euros(c.gasta)); celda(euros(c.gana));
-      celda(neto < 0 ? 'paga ' + euros(-neto).replace(' ', '\u00a0') : neto > 0 ? 'cobra ' + euros(neto).replace(' ', '\u00a0') : c.ajuste ? 'saldado ✓' : euros(0), neto < 0 ? 'paga' : neto > 0 ? 'gana' : '');
-      if (neto && g.fase !== 'cuenta' && g.fase !== 'jugando') {
-        const b = document.createElement('button');
-        b.className = 'sec saldar'; b.dataset.id = id; b.textContent = 'Saldar'; b.title = 'Marcar como pagado y dejar a 0';
-        tr.lastChild.append(' ', b);
-      }
-      return tr;
-    });
+    const t = totales(), on = id => jugadores.has(id);
+    for (const id in g.gente) (t[id] ||= {gasta:0, gana:0}).nombre = g.gente[id];
+    const orden = (a,b) => on(b[0])-on(a[0]) || a[1].nombre.localeCompare(b[1].nombre);   // primero los conectados
+    const fila = (id, nombre, ...resto) => {
+      const li = crea('li', '', on(id) ? '' : 'fuera'), n = crea('b'), luz = crea('i', '', 'luz');
+      n.append(luz, nombre); li.append(n); if (!on(id)) li.append(crea('small', 'Desconectado'));
+      li.append(...resto); return li;
+    };
     // Solo se redibuja si algo ha cambiado, para no perder clics en «Saldar»
-    if (filas.map(f => f.outerHTML).join('') !== $('jugadores').innerHTML) $('jugadores').replaceChildren(...filas);
+    const poner = (donde, filas) => { if (filas.map(f => f.outerHTML).join('') !== $(donde).innerHTML) $(donde).replaceChildren(...filas); };
+    // Columna 1: toda la sesión con su dinero, esté o no conectada
+    const sesion = Object.entries(t).sort(orden);
+    poner('jugadores', sesion.map(([id,c]) => {
+      const neto = saldo(c), d = crea('div', neto < 0 ? 'Paga ' + euros(-neto) : neto > 0 ? 'Cobra ' + euros(neto) : c.ajuste ? 'Saldado ✓' : 'En paz', neto < 0 ? 'paga' : neto > 0 ? 'gana' : '');
+      if (neto && g.fase !== 'cuenta' && g.fase !== 'jugando') {
+        const b = crea('button', 'Saldar', 'sec saldar'); b.dataset.id = id; b.title = 'Marcar como pagado y dejar a 0'; d.append(' ', b);
+      }
+      return fila(id, c.nombre, d, ...(c.gasta || c.gana ? [crea('small', 'Gasta ' + euros(c.gasta)), crea('small', 'Gana ' + euros(c.gana))] : []));
+    }));
+    $('njug').textContent = jugadores.size + ' de ' + sesion.length + ' conectados';
+    // Columna 2: antes de empezar, quienes van a jugar (los conectados); después, quienes tienen cartón en esta partida
+    const bingo = g.modo === 'bingo', dentro = bingo && enJuego(), acabada = dentro && g.fase === 'fin';
+    const marcados = id => on(id) ? jugadores.get(id).n : -1;   // lo marcado (y el orden por marcados) solo se enseña al acabar
+    const juegan = (dentro ? Object.entries(g.pagan) : [...jugadores]).sort((a,b) => (acabada ? marcados(b[0])-marcados(a[0]) : 0) || orden(a,b));
+    $('tituloPartida').textContent = !bingo ? 'Para jugar' : acabada ? 'Partida acabada' : dentro ? 'En juego' : 'Próxima partida';
+    $('npartida').textContent = juegan.length + (juegan.length === 1 ? ' jugador' : ' jugadores');
+    poner('partida', juegan.map(([id,j]) => fila(id, j.nombre, ...(bingo ? [crea('small', j.c === 2 ? '2 cartones' : '1 cartón')] : []), ...(acabada && on(id) ? [crea('small', marcados(id) + '/15')] : []))));
     const b = document.createElement('b'); b.textContent = 'Bote ' + euros(bote());
     let detalle = 'Línea ' + euros(premioLinea()) + ' · Bingo ' + euros(premioBingo());
     if (juegos[g.modo]) [b.textContent, detalle] = juegos[g.modo].bote();
     $('bote').replaceChildren(b, detalle);
     pintarPagos(); pintarDar();
     $('bCero').hidden = enJuego() || !Object.keys(g.cuentas).length;
-    $('njug').textContent = jugadores.size;
   }
   // Otros juegos (juegos.js). Se cambia de juego solo cuando no hay nada en marcha.
   g.modo ||= 'bingo';

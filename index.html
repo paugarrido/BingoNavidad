@@ -54,7 +54,11 @@ input,select{font:inherit;border-radius:10px;border:1px solid #46598a;background
 #darNota{font-size:.85rem;color:var(--acc);overflow-wrap:anywhere}
 #probarVoz{width:100%;padding:8px;font-size:.85rem;margin-bottom:14px}
 #vozAviso{max-width:760px;margin:0 auto 10px;padding:10px 14px;border-radius:10px;background:#fff3cd;color:#5c3b00;font-weight:700;text-align:center}
-#bCero{margin-top:10px;width:100%;padding:8px;font-size:.85rem}
+#cuentas .luz{display:inline-block;width:10px;height:10px;margin-right:6px;border-radius:50%;background:#35d07f}
+#cuentas .fuera{opacity:.55}
+#cuentas .fuera .luz{background:none;box-shadow:inset 0 0 0 2px currentColor}
+#cuentas .off{display:block}
+#bCero,#bSesion{margin-top:10px;width:100%;padding:8px;font-size:.85rem}
 #bola{--d:min(42vh,72vw,440px);width:var(--d);height:var(--d);border-radius:50%;margin:0 auto 10px;background:radial-gradient(circle at 35% 30%,#ffd27a,var(--acc) 60%,#c97a00);display:flex;align-items:center;justify-content:center;color:#14213d}
 #bola span{background:#fff;border-radius:50%;width:68%;height:68%;display:flex;align-items:center;justify-content:center;font-size:calc(var(--d)*.42);font-weight:900}
 .ctrl{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;margin-bottom:10px}
@@ -145,7 +149,7 @@ button.saldar{display:inline-block;margin-top:4px;padding:3px 10px;font-size:.8r
       <div id="qr"></div>
       <div class="url">Escanea para jugar · <a id="enlace" target="_blank" rel="noopener">abrir enlace</a></div>
       <div id="bote"></div>
-      <h3 style="margin-top:14px">Jugadores (<span id="njug">0</span>)</h3>
+      <h3 style="margin-top:14px">Conectados: <span id="njug">0</span></h3>
       <table id="cuentas">
         <thead><tr><th>Nombre</th><th>Gasta</th><th>Gana</th><th>A cobrar</th></tr></thead>
         <tbody id="jugadores"></tbody>
@@ -244,6 +248,7 @@ button.saldar{display:inline-block;margin-top:4px;padding:3px 10px;font-size:.8r
         </form>
       </details>
       <button id="bCero" class="sec" hidden>Poner cuentas a cero</button>
+      <button id="bSesion" class="sec">🆕 Nueva sesión</button>
     </aside>
   </div>
 </main>
@@ -2746,7 +2751,7 @@ function presentador(){
   if (g.v !== VERSION) g = {sala:g.sala, ...nuevaRonda()};
   g.pagan ||= {}; g.cuentas ||= {}; g.lineaIds ||= g.lineaId ? [g.lineaId] : []; g.bingoIds ||= g.bingoId ? [g.bingoId] : [];
   delete g.lineaId; delete g.bingoId;
-  g.precio ||= 50; g.tema ||= 'navidad';
+  g.precio ||= 50; g.tema ||= 'navidad'; g.ses ||= codigo(8);
   aplicarTema(g.tema);
   $('tema').append(...Object.entries(TEMAS).map(([id,T]) => new Option(T.n, id)));
   $('tema').value = temaPuesto;
@@ -2902,6 +2907,7 @@ function presentador(){
       if (tema === base+'accion') return juegos[g.modo] && juegos[g.modo].accion(m);
       if (tema === base+'trazo') return g.modo === 'pinta' && juegos.pinta.trazo(m);
       if (Number(m.w) > WEB) avisoVersion('Esta pantalla tiene una versión antigua del juego. Actualízala: la partida no se pierde.', () => location.reload());
+      if (m.ses && m.ses !== g.ses) return;   // móvil que se quedó abierto de una sesión anterior: tiene que volver a entrar
       const nuevo = !jugadores.has(m.id);
       jugadores.set(m.id, {nombre:String(m.nombre).slice(0,20), n:m.juego === g.juego ? Number(m.n)||0 : 0, c:cuantosOk(m.c), cab:caballoOk(m.cab), nc:String(m.nc || '').slice(0,16), visto:Date.now()});
       if (m.juego === g.juego) apuntar(m.id, String(m.nombre).slice(0,20), cuantosOk(m.c));
@@ -3071,12 +3077,23 @@ function presentador(){
   $('bNueva').onclick = () => {
     if (g.ventana) return;
     if (g.fase === 'jugando' && !confirm('¿Anular esta partida y repartir cartones nuevos? No se cobrará ni se pagará nada de esta partida.')) return;
-    g = {sala:g.sala, precio:g.precio, tema:g.tema, modo:g.modo, carrera:g.carrera, pinta:g.pinta, trivial:g.trivial, quesitos:g.quesitos, chat:g.chat, aMano:g.aMano, cuentas:g.fase === 'fin' ? totales() : g.cuentas, ...nuevaRonda()}; contando = false; parar(); publicar(); pintar();
+    g = {sala:g.sala, ses:g.ses, precio:g.precio, tema:g.tema, modo:g.modo, carrera:g.carrera, pinta:g.pinta, trivial:g.trivial, quesitos:g.quesitos, chat:g.chat, aMano:g.aMano, cuentas:g.fase === 'fin' ? totales() : g.cuentas, ...nuevaRonda()}; contando = false; parar(); publicar(); pintar();
   };
   $('precio').onchange = () => { if (enJuego()) return pintar(); g.precio = Number($('precio').value); publicar(); pintar(); };
   $('bCero').onclick = () => {
     if (!confirm('¿Borrar lo gastado y ganado por todos?')) return;
     g.cuentas = {}; g.aMano = null; publicar(); pintar();
+  };
+  // Nueva sesión: sin jugadores, cuentas, partidas ni chat. Se mantienen el QR, los ajustes y las palabras y preguntas ya usadas.
+  $('bSesion').onclick = () => {
+    if (!confirm('¿Empezar una sesión nueva?\n\nSe borran los jugadores, las cuentas, las partidas y el chat. Todos tendrán que volver a entrar desde el móvil (el QR es el mismo).')) return;
+    if (!mando()) return;
+    const {carrera:c, pinta:p, trivial:t, quesitos:q} = g;
+    const limpio = {sala:g.sala, ses:codigo(8), precio:g.precio, tema:g.tema, modo:g.modo, chat:g.chat, ...nuevaRonda()};
+    guardar('bingo-chat-' + g.sala, []);
+    // Cada juego se crea de cero al recargar; aquí solo se guarda lo que debe sobrevivir.
+    limpio.ajustes = {apuesta:c.apuesta, meta:c.meta, pinta:{seg:p.seg, vueltas:p.vueltas, usadas:p.usadas}, trivial:{seg:t.seg, total:t.total, usadas:t.usadas}, quesitos:{tiempo:q.tiempo, meta:q.meta, usadas:q.usadas}};
+    guardar('bingo-host', limpio); fuera = true; location.reload();
   };
   document.addEventListener('keydown', e => {
     if (g.modo === 'bingo' && e.code === 'Space' && !/INPUT|SELECT|BUTTON|SUMMARY/.test(e.target.tagName)) { e.preventDefault(); sacar(); }
@@ -3105,11 +3122,14 @@ function presentador(){
     const acabada = g.fase === 'fin';  // lo marcado (y el orden por marcados) solo se enseña al acabar
     $('cuentas').classList.toggle('sinmarca', !acabada);
     const n = id => jugadores.has(id) ? jugadores.get(id).n : -1;
-    const filas = Object.entries(t).sort((a,b) => (acabada ? n(b[0])-n(a[0]) : 0) || a[1].nombre.localeCompare(b[1].nombre)).map(([id,c]) => {
+    const on = id => jugadores.has(id);
+    const filas = Object.entries(t).sort((a,b) => on(b[0])-on(a[0]) || (acabada ? n(b[0])-n(a[0]) : 0) || a[1].nombre.localeCompare(b[1].nombre)).map(([id,c]) => {
       const tr = document.createElement('tr');
       const neto = saldo(c), cartones = enJuego() ? g.pagan[id]?.c : jugadores.get(id)?.c;
       const celda = (x, clase='') => { const td = document.createElement('td'); td.textContent = x; td.className = clase; tr.append(td); };
       celda(c.nombre + (cartones === 2 ? ' ×2' : ''));
+      const luz = crea('i', '', 'luz'); luz.title = on(id) ? 'Conectado' : 'Desconectado'; tr.firstChild.prepend(luz);
+      if (!on(id)) { tr.className = 'fuera'; tr.firstChild.append(crea('small', 'desconectado', 'off')); }
       const m = document.createElement('small');
       m.className = 'marca'; m.textContent = ' ' + (n(id) < 0 ? '–' : n(id) + '/15') + ' '; tr.firstChild.append(m);
       celda(euros(c.gasta)); celda(euros(c.gana));
@@ -3144,6 +3164,11 @@ function presentador(){
   const api = {g:() => g, jugadores, publicar, publicarPronto, pintar, decir, enviar, cobrar};
   const chat = hostChat(api);
   juegos.caballos = hostCaballos(api); juegos.pinta = hostPinta(api); juegos.trivial = hostTrivial(api); juegos.quesitos = hostQuesitos(api);
+  if (g.ajustes) {   // recién empezada una sesión nueva
+    const {apuesta, meta, ...resto} = g.ajustes; Object.assign(g.carrera, {apuesta, meta});
+    for (const k in resto) Object.assign(g[k], resto[k]);
+    delete g.ajustes;
+  }
   const ocupado = () => g.modo === 'bingo' ? g.fase === 'cuenta' || g.fase === 'jugando' : juegos[g.modo].ocupado();
   $('menu').append(...Object.entries(JUEGOS).map(([id,n]) => {
     const b = crea('button', n); b.dataset.modo = id;
@@ -3240,7 +3265,7 @@ function jugador(){
   const conLinea = () => mio.cartones.find(k => filas(k).some(f => hecha(k, f)));
   const conBingo = () => mio.cartones.find(k => filas(k).every(f => hecha(k, f)));
   const hola = () => {
-    if (cli && cli.connected) cli.publish(base+'jugador/'+yo.id, JSON.stringify({id:yo.id, nombre:yo.nombre, w:WEB, juego:mio && mio.juego,
+    if (cli && cli.connected) cli.publish(base+'jugador/'+yo.id, JSON.stringify({id:yo.id, nombre:yo.nombre, w:WEB, ses:estado ? estado.ses : undefined, juego:mio && mio.juego,
       cab:yo.caballo, nc:yo.nc || '', ...(modo === 'pinta' ? juegos.pinta.extra() : {}),
       c:mio ? mio.cartones.length : cuantosOk(yo.cartones), n:mio ? Math.max(...mio.cartones.map(k => k.marcas.length)) : 0}));
   };
@@ -3275,6 +3300,7 @@ function jugador(){
   function recibir(m){
     if (estado && (m.t < estado.t || (m.inicio || 0) < (estado.inicio || 0))) return;  // atrasado o de una pantalla vieja
     if (!versionOk(m)) return;
+    if (estado && estado.ses && m.ses !== estado.ses) { sesion('bingo-nueva', '1'); cli.end(true); return location.reload(); }   // sesión nueva: hay que volver a entrar
     chat.activar(m.chat !== false);
     const igual = estado && JSON.stringify({...estado, t:0}) === JSON.stringify({...m, t:0});
     estado = m;
@@ -3338,6 +3364,7 @@ function jugador(){
         ? linea('p', 'Paga ' + euros(p.importe) + ' a ' + p.a, 'debe') : linea('p', p.de + ' te paga ' + euros(p.importe), 'cobra'))));
   }
 
+  if (sesion('bingo-nueva')) { sesion('bingo-nueva', ''); $('unirse').prepend(crea('p', '🆕 Ha empezado una sesión nueva. Vuelve a entrar para jugar.')); }
   if (sesion('bingo-entrar') === sala && yo.nombre) { sesion('bingo-entrar', ''); $('unirse').requestSubmit(); }
 
   function marcar(k, n, e){
